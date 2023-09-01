@@ -1,5 +1,22 @@
 The ArcticDB feedstock is [here](https://github.com/conda-forge/arcticdb-feedstock).
 
+There two options to build the feedstock recipe:
+ - using the [`linux-anvil-cos7-x86_64` docker image from conda-forge](https://github.com/conda-forge/docker-images/blob/main/linux-anvil-cos7-x86_64/Dockerfile)
+ - directly using conda-build in a conda environment
+
+### Docker Image
+
+- Have docker installed and the deamon up
+
+- Run:
+```
+python build-locally.py
+```
+
+- Select the variant you want to build
+
+### conda-build from a conda environment
+
 To test building from it:
 
 - Install Mambaforge
