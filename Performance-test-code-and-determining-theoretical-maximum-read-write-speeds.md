@@ -1,4 +1,4 @@
-This page follows on from the guide to [In-Memory ArcticDB storage backends](https://docs.arcticdb.io/tutorials/lmdb_and_in_memory.md). It aims to explain some more information about how those graphs were generated and some ideas about how `fio` could be used to come up with theoretical maximum read and write speeds. It is here and not on the docs page since these are partially completed, and no reliable results have been found.
+This page follows on from the guide to [In-Memory Storage Backends](https://docs.arcticdb.io/tutorials/lmdb_and_in_memory/). It aims to explain some more information about how those graphs were generated and some ideas about how `fio` could be used to come up with theoretical maximum read and write speeds. It is here and not on the docs page since these are partially completed, and no reliable results have been found.
 
 ### Attempts to measure hardware limits using `fio`
 
