@@ -28,7 +28,7 @@ To profile the code, you will need to profile by pid, like so:
 python test_script.py & # this will spawn python in a new process and will output the pid of that process
 
 py-spy record --format speedscope \ # set the format to speedscope
-              --output test.josn \ # set the name of the output file with the profiling info
+              --output test.json \ # set the name of the output file with the profiling info
               --native \ # set the native flag to get the profiling date from the native aka cpp function calls
               --idle \ # set the idle flag to capture data for idle threads
               --pid 1111 \ # set the pid of the python process that you want to profile
