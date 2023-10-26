@@ -1,4 +1,8 @@
-We don't claim to support GCP fully yet, but here's a snippet to test against it:
+We don't claim to support GCP fully yet, but here's a snippet to test against it.
+
+To do this yourself, create a GCP storage bucket and replace `bucket` with it.
+
+Create a service user with HMAC credentials. Use those HMAC credentials as secret and key below.
 
 ```python
 from arcticdb import Arctic
