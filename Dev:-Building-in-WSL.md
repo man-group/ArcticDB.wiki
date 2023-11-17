@@ -64,6 +64,51 @@ In CMakePresets.json, set:
 
 Now you should be good to go.
 
+### Running VS Code on WSL
+
+1. Install VS Code **outside **of WSL
+2. After it is installed, within WSL run `code .` in the `ArcticDB` - this will download the VS Code Server on WSL
+3. To build, run the following command: `ARCTIC_CMAKE_PRESET=linux-debug pip install -ve .`
+  - preset can also be `linus-release`
+4. To debug, you need to create a `launch.json` file in the `.vscode` folder and you can use the following example json:
+
+``` json
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "(gdb) Launch",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "/path/to/your/python",
+            "args": [
+                "python/test-arctic.py"
+            ],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "environment": [],
+            "externalConsole": false,
+            "MIMode": "gdb",
+            "setupCommands": [
+                {
+                    "description": "Enable pretty-printing for gdb",
+                    "text": "-enable-pretty-printing",
+                    "ignoreFailures": true
+                },
+                {
+                    "description": "Set Disassembly Flavor to Intel",
+                    "text": "-gdb-set disassembly-flavor intel",
+                    "ignoreFailures": true
+                }
+            ]
+        }
+    ]
+}
+```
+5. **Make sure to change `program` and `args` fields to suit your needs**
+6. You can **Debug **with F5
+
+
 ## Windows Setup
 
 Do not share the same files across Windows and WSL as the filesystem performance is rubbish.
