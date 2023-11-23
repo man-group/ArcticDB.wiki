@@ -70,6 +70,12 @@ Now you should be good to go.
 2. After it is installed, within WSL run `code .` in the `ArcticDB` - this will download the VS Code Server on WSL
 3. To build, run the following command: `ARCTIC_CMAKE_PRESET=linux-debug pip install -ve .`
   - preset can also be `linus-release`
+  - **IMPORTANT:** if you get the following error or similar:
+> ``` bash
+> Could NOT find Python (missing: Development.Module)
+> ```
+  try to delete your build directory(_cpp/out_) and rebuild 
+
 4. To debug, you need to create a `launch.json` file in the `.vscode` folder and you can use the following example json:
 
 ``` json
