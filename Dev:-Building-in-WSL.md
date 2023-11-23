@@ -44,7 +44,7 @@ python3 -m venv ~/venvs/310
 # TODO
 
 # Install x-11 libs, needed for clion UI
-sudo apt-get install libxi-dev libxtst6
+sudo apt-get install libxi-dev libxtst6 libxrender1
 
 # Install a browser (useful for clion to open links)
 sudo apt-get install firefox
