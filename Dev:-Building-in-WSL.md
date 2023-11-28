@@ -125,6 +125,47 @@ Now you should be good to go.
 6. You can **Debug** with F5
 
 
-## Windows Setup
+## WIP Windows Setup
 
 Do not share the same files across Windows and WSL as the filesystem performance is rubbish.
+
+Download and run the Visual Studio installer, select "Desktop development with C++" and click "Install".
+
+Open the Microsoft Store, and install Python 3.7-3.12
+
+Open PowerShell:
+
+```
+# SSH key
+ssh-keygen.exe
+>>> copy ~/.ssh/id_rsa.pub key to your Github account
+
+# Clone
+mkdir ~/source && cd ~/source
+git clone git@github.com:man-group/ArcticDB.git
+cd ~/source/ArcticDB
+git submodule update --init --recursive
+
+# Create venv - Python version can be changed in the obvious way
+python3.10.exe -m venv ..\venvs\310
+
+# This step requires PowerShell to be running with admin privileges
+cd .\cpp\third_party\lmdbcxx\ & .\symlinks_srcs.ps1
+
+# Activate the venv
+..\venvs\310\Scripts\Activate.ps1
+
+# Get all Python dependencies - very hacky, should be improved
+# Remove `dataclasses` from `setup.cfg`
+pip install wheel
+python.exe setup.py egg_info
+# Remove `[Testing]` line from .\python\arcticdb.egg_info\requires.txt
+pip install -r .\python\arcticdb.egg_info\requires.txt
+
+# Generate the Python protobuf files
+python.exe setup.py protoc --build-lib python
+```
+
+### CLion Setup
+
+Download and run the CLion installer.
