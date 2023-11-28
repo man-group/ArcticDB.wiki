@@ -146,8 +146,8 @@ git clone git@github.com:man-group/ArcticDB.git
 cd ~/source/ArcticDB
 git submodule update --init --recursive
 
-# Create venv - Python version can be changed in the obvious way
-python3.10.exe -m venv ..\venvs\310
+# Create venv - Python version can be changed in the obvious way. This step requires PowerShell to be running with admin privileges.
+C:\Users\<username>\AppData\Local\Programs\Python\Python310\python.exe -m venv --symlinks ..\venvs\310
 
 # This step requires PowerShell to be running with admin privileges
 cd .\cpp\third_party\lmdbcxx\ & .\symlinks_srcs.ps1
@@ -177,7 +177,7 @@ On Toolchains selection, select Visual Studio, set the architecture to amd64, *a
 In `cpp/CMakeLists.txt`, add the line:
 
 ```
-set(Python_EXECUTABLE "C:/Users/<username>/source/venvs/310/Scripts/python.exe")
+set(Python_EXECUTABLE "C:/Users/<username>/AppData/Local/Programs/Python/Python310/python.exe")
 ```
 
 immediately after the `cmake_minimum_required` line. Also in CMakePresets.json, update the relevant `buildPresets` array element:
