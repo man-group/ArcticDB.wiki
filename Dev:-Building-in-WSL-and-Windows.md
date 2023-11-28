@@ -131,7 +131,7 @@ Do not share the same files across Windows and WSL as the filesystem performance
 
 Download and run the Visual Studio installer, select "Desktop development with C++" and click "Install".
 
-Open the Microsoft Store, and install Python 3.7-3.12
+Use the Windows 64 Installer (64-bit) to install the Python versions you want to develop against from https://www.python.org/downloads/windows/. This guide will assume Python 3.10 installed in the default location.
 
 Open PowerShell:
 
