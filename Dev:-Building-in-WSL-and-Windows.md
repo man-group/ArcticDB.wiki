@@ -200,3 +200,7 @@ Run the following command in an admin PowerShell terminal for the Python tests t
 # Modify 310 to other Python versions as appropriate
 New-Item -Path .\python\arcticdb_ext.cp310-win_amd64.pyd -ItemType SymbolicLink -Value .\cpp\out\windows-cl-debug-build\arcticdb\arcticdb_ext.cp310-win_amd64.pyd
 ```
+
+# Possible (untested) Fix for WSL Clock Sync Issue
+The WSL clock seems to lose sync with the hardware clock. This thread describes the issue and offers a fix
+https://stackoverflow.com/questions/65086856/wsl2-clock-is-out-of-sync-with-windows
