@@ -64,6 +64,14 @@ In CMakePresets.json, set:
         "CMAKE_CXX_COMPILER": "g++"
 ```
 
+You probably want the `linux-debug - linux-debug` preset. Also in CMakePresets.json, update the relevant `buildPresets` array element:
+
+```
+{"name": "linux-debug", "configurePreset": "linux-debug", "targets": "arcticdb_ext", "jobs": <n> }
+```
+
+where `<n>` is a suitable number of cores to build on for your machine.
+
 Now you should be good to go.
 
 ### Running VS Code on WSL
