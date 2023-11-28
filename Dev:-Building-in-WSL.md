@@ -55,6 +55,8 @@ sudo apt-get install firefox
 - Download the CLion TAR off the internet and extract it
 - Run with `./bin/clion.sh`
 
+Alternatively, `sudo snap install clion --classic` and run with `clion &`
+
 In CMakePresets.json, set:
 
 ```
