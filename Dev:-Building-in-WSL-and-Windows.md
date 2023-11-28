@@ -125,7 +125,7 @@ Now you should be good to go.
 6. You can **Debug** with F5
 
 
-## WIP Windows Setup
+## Windows Setup
 
 Do not share the same files across Windows and WSL as the filesystem performance is rubbish.
 
@@ -169,3 +169,34 @@ python.exe setup.py protoc --build-lib python
 ### CLion Setup
 
 Download and run the CLion installer.
+
+Open the ArcticDB directory from the CLion launcher screen.
+
+On Toolchains selection, select Visual Studio, set the architecture to amd64, *and* set it as the default by using the up arrow to move it above MinGW.
+
+In `cpp/CMakeLists.txt`, add the line:
+
+```
+set(Python_EXECUTABLE "C:/Users/<username>/source/venvs/310/Scripts/python.exe")
+```
+
+immediately after the `cmake_minimum_required` line. Also in CMakePresets.json, update the relevant `buildPresets` array element:
+
+```
+{"name": "windows-cl-debug", "configurePreset": "windows-cl-debug", "targets": "arcticdb_ext", "jobs": <n> }
+```
+
+where `<n>` is a suitable number of cores to build on for your machine.
+
+File -> Settings -> Build, Execution, Deployment -> Python interpreter -> Add interpreter and add the Python venv created earlier.
+
+Right click `cpp/CMakeLists.txt` in the file explorer, and click `Load CMake project`. *This will fail.*
+
+File -> Settings -> Build, Execution, Deployment -> CMake, disable the `Debug` project and enable the `windows-cl-debug - windows-cl-debug` preset. Reload the CMake project and build the `arcticdb_ext` target.
+
+Run the following command in an admin PowerShell terminal for the Python tests to work :
+
+```
+# Modify 310 to other Python versions as appropriate
+New-Item -Path .\python\arcticdb_ext.cp310-win_amd64.pyd -ItemType SymbolicLink -Value .\cpp\out\windows-cl-debug-build\arcticdb\arcticdb_ext.cp310-win_amd64.pyd
+```
