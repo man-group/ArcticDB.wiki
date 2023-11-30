@@ -34,7 +34,7 @@ py-spy record --format speedscope \ # set the format to speedscope
               --pid 1111 \ # set the pid of the python process that you want to profile
 ```
 
-To examine the output, simply pass the outputed json file to [speedscope](https://www.speedscope.app/).
+To examine the output, simply pass the outputed json file to [speedscope](https://www.speedscope.app/) (**BEWARE**: Don't upload profiles in the website if they're using sensitive data. You can run locally instead, see [here](https://github.com/jlfwong/speedscope)).
 You can use [this example json](https://github.com/man-group/ArcticDB/files/13115253/example_speedscope.json) to play around with speedscope.
 You can view the output in different ways to get a different picture of the performance:
 - Time Order - shows the function calls over time
