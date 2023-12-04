@@ -84,7 +84,13 @@ Create `arcticdb/cpp/CMakeUserPresets.json with contents:
 
 where `<n>` is a suitable number of cores to build on for your machine. 12 works well on the Man Group machines.
 
-Now you should be good to go, using the `linux-debug-build` preset. Set up CLion to use the venv you created earlier as your Python interpreter.
+Set up CLion to use the venv you created earlier as your Python interpreter.
+
+You can generate the protobuf Python stubs with:
+
+```
+python setup.py protoc --build-lib python
+```
 
 ### Running VS Code on WSL
 
