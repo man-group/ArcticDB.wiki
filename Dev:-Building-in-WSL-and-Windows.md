@@ -14,6 +14,12 @@ memory=48GB
 
 Install WSL https://learn.microsoft.com/en-us/windows/wsl/install WSL 2, Ubuntu 22.04
 
+
+## Fix for WSL Clock Sync Issue
+
+The WSL clock seems to lose sync with the hardware clock. This thread describes the issue and offers a fix
+https://stackoverflow.com/questions/65086856/wsl2-clock-is-out-of-sync-with-windows
+
 ## Setup for Linux Build (using WSL)
 
 Open a WSL Ubuntu 22.04 shell.
@@ -52,34 +58,40 @@ sudo apt-get install firefox
 
 ### Install CLion within WSL
 
-- Download the CLion TAR off the internet and extract it
-- Run with `./bin/clion.sh`
+`sudo snap install clion --classic` and run with `clion &`
 
-Alternatively, `sudo snap install clion --classic` and run with `clion &`
-
-In CMakePresets.json, set:
+Create `arcticdb/cpp/CMakeUserPresets.json with contents:
 
 ```
-        "CMAKE_C_COMPILER":  "gcc",
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "linux-gcc-debug",
+      "cacheVariables": {
+        "CMAKE_MAKE_PROGRAM": "make",
+        "CMAKE_C_COMPILER": "gcc",
         "CMAKE_CXX_COMPILER": "g++"
+      },
+      "inherits": ["linux-debug"]
+    }
+  ],
+  "buildPresets": [
+    {"name": "linux-debug-build", "configurePreset": "linux-gcc-debug", "targets": "arcticdb_ext", "jobs": <n> }
+  ]
+}
 ```
 
-You probably want the `linux-debug - linux-debug` preset. Also in CMakePresets.json, update the relevant `buildPresets` array element:
+where `<n>` is a suitable number of cores to build on for your machine. 12 works well on the Man Group machines.
 
-```
-{"name": "linux-debug", "configurePreset": "linux-debug", "targets": "arcticdb_ext", "jobs": <n> }
-```
-
-where `<n>` is a suitable number of cores to build on for your machine.
-
-Now you should be good to go.
+Now you should be good to go, using the `linux-debug-build` preset.
 
 ### Running VS Code on WSL
 
 1. Install VS Code **outside** of WSL
 2. After it is installed, within WSL run `code .` in the `ArcticDB` - this will download the VS Code Server on WSL
 3. To build, run the following command: `ARCTIC_CMAKE_PRESET=linux-debug pip install -ve .`
-  - preset can also be `linus-release`
+  - preset can also be `linux-release`
   - **IMPORTANT:** if you get the following error or similar:
 > ``` bash
 > Could NOT find Python (missing: Development.Module)
@@ -123,7 +135,6 @@ Now you should be good to go.
 ```
 5. **Make sure to change `program` and `args` fields to suit your needs**
 6. You can **Debug** with F5
-
 
 ## Windows Setup
 
@@ -200,7 +211,3 @@ Run the following command in an admin PowerShell terminal for the Python tests t
 # Modify 310 to other Python versions as appropriate
 New-Item -Path .\python\arcticdb_ext.cp310-win_amd64.pyd -ItemType SymbolicLink -Value .\cpp\out\windows-cl-debug-build\arcticdb\arcticdb_ext.cp310-win_amd64.pyd
 ```
-
-## Possible (untested) Fix for WSL Clock Sync Issue
-The WSL clock seems to lose sync with the hardware clock. This thread describes the issue and offers a fix
-https://stackoverflow.com/questions/65086856/wsl2-clock-is-out-of-sync-with-windows
