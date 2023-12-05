@@ -1,3 +1,4 @@
+# Building using WSL
 This is a quick guide for how to develop ArcticDB in a fresh WSL installation.
 
 ## Install WSL
@@ -217,3 +218,63 @@ Run the following command in an admin PowerShell terminal for the Python tests t
 # Modify 310 to other Python versions as appropriate
 New-Item -Path .\python\arcticdb_ext.cp310-win_amd64.pyd -ItemType SymbolicLink -Value .\cpp\out\windows-cl-debug-build\arcticdb\arcticdb_ext.cp310-win_amd64.pyd
 ```
+
+# Native windows build with VS 2022
+## Prerequisites
+1. Install git
+2. Install VS 2022. In the installer under Desktop & Mobile select "Desktop Development with C++". The defaults should work.
+3. Install CMake (check https://github.com/man-group/ArcticDB/blob/master/cpp/CMakeLists.txt for the minimal required version)
+4. Install Python. **Note** Prefer downloading and installing it through https://www.python.org/downloads/ rather than Microsoft Store. The latter has some know issues such as `venv --symlink` not working.
+
+## Setup git
+### Setup GitHub SSH Key
+You can skip this if you are using another method to access GitHub (e.g. HTTPS + PAT) or if you have already setup SSH key for your account. Otherwise follow [this](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent) GitHub tutorial.
+### Clone
+Open GitBash and type
+```sh
+git clone git@github.com:man-group/ArcticDB.git
+cd ArcticDB
+git submodule update --init --recursive
+```
+
+## Setup Python
+1. Open PowerShell as admin and type
+```bat
+# Create venv
+C:\Users\<username>\AppData\Local\Programs\Python\Python310\python.exe -m venv --symlinks <path_to_venv>
+```
+2. Open PowerShell as regular user and type
+```
+# Activate venv
+<path_to_venv>/Scripts/Activate.ps1
+# Get all Python dependencies - very hacky, should be improved
+# Remove `dataclasses` from `setup.cfg`
+pip install wheel
+python.exe setup.py egg_info
+# Remove `[Testing]` line from .\python\arcticdb.egg_info\requires.txt
+pip install -r .\python\arcticdb.egg_info\requires.txt
+
+# Generate the Python protobuf files
+python.exe setup.py protoc --build-lib python
+```
+
+## Setup VS 2022 project
+
+The most straightforward way to setup VS 2022 build is to use the `windows-vs-2022` preset.
+### Setup LMDB
+This step has to be performed only once. Open PowerShell as admin and type:
+```bat
+cd <arctic_repo_location>/ArcticDB/cpp/third_party/lmdbcxx/ & ./symlinks_srcs.ps1
+```
+
+### Generate VS 2022 project
+```bat
+# Activate venv
+<path_to_venv>/Scripts\Activate.ps1
+# Generate
+cd <arctic_repo_location>/ArcticDB/cpp
+cmake --preset windows-vs-2022 ./
+```
+This will create a project located in `<arctic_repo_location>/ArcticDB/cpp/out/windows-vs-2022-build`.
+
+**Note** the preset enables `/MT` by default, you might need to lower the threads used by MSBuild in case of insufficient RAM.
