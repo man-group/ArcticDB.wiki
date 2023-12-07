@@ -84,7 +84,7 @@ Example pull-requests:
 
 ## 3. Release to PyPi
 
-The GitHub Actions "Build and Test" job kicked off automatically at the end of step 1 will wait on approval to deploy to PyPi. Navigate to the Deployments -> ProdPypi. Find the deployment click the three dots -> View Workflow Run -> Publish -> View Pending Deployments and approve it.
+The GitHub Actions "Build and Test" job kicked off automatically at the end of step 1 will wait on approval to deploy to PyPi. Navigate to the `Deployments -> ProdPypi`. Find the deployment click the three dots -> `View Workflow Run -> Publish -> View Pending Deployments` and approve it.
 
 ## 4. Release to Conda
 
