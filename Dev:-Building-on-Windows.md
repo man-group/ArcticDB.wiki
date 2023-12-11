@@ -179,8 +179,8 @@ cd .\cpp\third_party\lmdbcxx\ & .\symlinks_srcs.ps1
 # Remove `dataclasses` from `setup.cfg`
 pip install wheel
 python.exe setup.py egg_info
-# Remove `[Testing]` line from .\python\arcticdb.egg_info\requires.txt
-pip install -r .\python\arcticdb.egg_info\requires.txt
+# Remove `[Testing]` line from .\python\arcticdb.egg-info\requires.txt
+pip install -r .\python\arcticdb.egg-info\requires.txt
 
 # Generate the Python protobuf files
 python.exe setup.py protoc --build-lib python
