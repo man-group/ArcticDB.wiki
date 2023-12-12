@@ -24,7 +24,7 @@ create a pre-release version (X.Y.ZrcN).
 > If there is an outstanding release candidate (look [here](https://pypi.org/project/arcticdb/#history))
 and no issues have been found, promote the release candidate to a full release (X.Y.Z).
 >
-> Run `./release_checks.py` against a release candidate before promoting it to a full release.
+> Run `ArcticDB/docs/mkdocs/docs/technical/release_checks.py` against a release candidate before promoting it to a full release.
 
 If creating a new release off master:
 1. Type in the new version number eg `1.6.0` or `1.6.0rc0`.
