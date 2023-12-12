@@ -31,7 +31,7 @@ If creating a new release off master:
 2. Click `Run workflow`.
 
 If promoting a pre-release:
-1. Type in the new version number eg `1.6.0rc1` or `1.6.0`
+1. Type in the new version number eg `1.6.0`
 2. Select the workflow off the source tag (e.g. `1.6.0rc0`)
 3. Click `Run workflow`
 
