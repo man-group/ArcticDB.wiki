@@ -67,7 +67,8 @@ Do the following for each PR:
 3. Change [`recipe/meta.yaml`](https://github.com/conda-forge/arcticdb-feedstock/blob/main/recipe/meta.yaml)
 to update the following pieces of information:
     - `version`, pointing to the tag created in step 1
-    - `sha256sum` of the source tarball 
+    - `sha256sum` of the source tarball. In order to get this download the release tarball from GitHub. Then in a terminal (or GitBash on Windows) run:
+`sha256sum ArcticDB-x.y.z.tar.gz`.
     - the build number (i.e. `number` under the `build` section) to `0`
     - the dependencies if they have changed since the last version in:
       - [`setup.cfg`](https://github.com/man-group/ArcticDB/blob/master/setup.cfg)
