@@ -39,7 +39,7 @@ The [build will now be running for the tag.](https://github.com/man-group/Arctic
 
 ## 2. Update conda-forge recipe
 
-A new release on conda-forge is made by creating a Pull Request on the feedstock: [`conda-forge/arcticdb-feedstock`](https://github.com/conda-forge/arcticdb-feedstock). Untick the option to just copy `main`.
+A new release on conda-forge is made by creating a Pull Request on the feedstock: [`conda-forge/arcticdb-feedstock`](https://github.com/conda-forge/arcticdb-feedstock).
 
 For more information about conda-forge release process and feedstocks' maintenance,
 see [this section of the documentation of conda-forge](https://conda-forge.org/docs/maintainer/updating_pkgs.html).
@@ -62,7 +62,7 @@ via personal forks or via the PR created by the [`regro-cf-autotick-bot`](https:
 > If publishing a release-candidate, you **must** branch from `rc` and merge the created PR into the `rc` branch.
 
 Do the following for each PR:
-1. [Fork `arcticdb-feedstock`](https://github.com/conda-forge/arcticdb-feedstock/fork)
+1. [Fork `arcticdb-feedstock`](https://github.com/conda-forge/arcticdb-feedstock/fork) (Untick the option to just copy `main`.)
 2. Create a branch of the base branch for your case (see above)
 3. Change [`recipe/meta.yaml`](https://github.com/conda-forge/arcticdb-feedstock/blob/main/recipe/meta.yaml)
 to update the following pieces of information:
