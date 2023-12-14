@@ -39,7 +39,7 @@ The [build will now be running for the tag.](https://github.com/man-group/Arctic
 
 ## 2. Update conda-forge recipe
 
-A new release on conda-forge is made by creating a Pull Request on the feedstock: [`conda-forge/arcticdb-feedstock`](https://github.com/conda-forge/arcticdb-feedstock).
+A new release on conda-forge is made by creating a Pull Request on the feedstock: [`conda-forge/arcticdb-feedstock`](https://github.com/conda-forge/arcticdb-feedstock). Untick the option to just copy `main`.
 
 For more information about conda-forge release process and feedstocks' maintenance,
 see [this section of the documentation of conda-forge](https://conda-forge.org/docs/maintainer/updating_pkgs.html).
