@@ -115,7 +115,7 @@ The conversion date will be two years from when the release is [published on Git
 To release the docs,
 - Create a tag `v<x.y.z>-docs` where `<x.y.z>` stands for Arcitc's version
   - From the cmdline you could use `git fetch --tags; git checkout v<x.y.z>; git tag v<x.y.z>-docs; git push origin --tags`
-- Run the [Docs Build action](https://github.com/man-group/ArcticDB/actions/workflows/docs_build.yml) for your new tag with `deploy` selected.  If this is the latest stable release of ArcticDB (i.e. not a backport) then also select `latest`.
+- Run the [Docs Build action](https://github.com/man-group/ArcticDB/actions/workflows/docs_build.yml) for your new tag.  If this is the latest stable release of ArcticDB (i.e. not a backport) then also select `latest`.
 - Run the [Docs Publish action](https://github.com/man-group/ArcticDB/actions/workflows/docs_publish.yml) with the Prod environment.  The Publish action needs approval and will upload to https://docs.arcticdb.io (hosted by Cloudflare Pages).
 
 See the [Docs README](https://github.com/man-group/ArcticDB/blob/master/docs/README.md) for more information.
