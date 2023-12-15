@@ -226,7 +226,7 @@ New-Item -Path .\python\arcticdb_ext.cp310-win_amd64.pyd -ItemType SymbolicLink 
 1. Install git
 2. Install VS 2022. In the installer under Desktop & Mobile select "Desktop Development with C++". The defaults should work.
 3. Install CMake (check https://github.com/man-group/ArcticDB/blob/master/cpp/CMakeLists.txt for the minimal required version)
-4. Install Python. **Note** Prefer downloading and installing it through https://www.python.org/downloads/ rather than Microsoft Store. The latter has some know issues such as `venv --symlink` not working.
+4. Install Python. **Note** Prefer downloading and installing it through https://www.python.org/downloads/ rather than Microsoft Store. The latter has some know issues such as `venv --symlink` not working. **Important** when installing Python also install the debug symbols, the installer has a checkbox for this.
 
 ## Setup git
 ### Setup GitHub SSH Key
