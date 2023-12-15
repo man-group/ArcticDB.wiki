@@ -87,6 +87,8 @@ Example pull-requests:
 
 The GitHub Actions "Build and Test" job kicked off automatically at the end of step 1 will wait on approval to deploy to PyPi. Navigate to the `Deployments -> ProdPypi`. Find the deployment click the three dots -> `View Workflow Run -> Publish -> View Pending Deployments` and approve it.
 
+If there is a problem with this final step of the workflow, e.g. with our node script, then it is possible to run the `publish.yml` workflow manually. Go to the [Publish to Pypi](https://github.com/man-group/ArcticDB/actions/workflows/publish.yml) workflow -> Run Workflow -> Set "Use workflow from" to your tag, "envrionment" to `ProdPypi`, and "run_id" as the number from the previous Build and Test workflow which failed under the `publish` step, e.g. `7210804495` for `https://github.com/man-group/ArcticDB/actions/runs/7210804495/`. This will publish the artifacts from the failed Build and Test workflow to PyPI.
+
 ## 4. Release to Conda
 
 Merge the PR created in step 3.
