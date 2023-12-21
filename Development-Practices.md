@@ -10,5 +10,5 @@
 - Our CI only runs automatically against PRs. You can help reduce our compute costs by only opening PRs when you want feedback from the rest of the team.
 - You should message your desired code reviewer when your PR is ready, rather than relying on them to monitor Github.
 - Reviewers should start their review within one working day of being asked. Reviewers are not expected to context switch and immediately review.
-- Pay particular attention to testing quality when reviewing a PR, consider test cases that the author may have missed. For complex changes, consider checking out the code and stepping through it.
+- Pay particular attention to the quality of testing when reviewing a PR, consider test cases that the author may have missed. For complex changes, consider checking out the code and stepping through it.
 - We aim to work iteratively and raise frequent, small PRs. A feature does not need to be complete before code for it can be merged, but master should always be releasable.
