@@ -47,6 +47,16 @@ sudo apt-get install zip pkg-config flex bison libkrb5-dev libsasl2-dev libcurl4
 sudo apt-get install python3-dev python3 python3-pip python3-venv
 python3 -m venv ~/venvs/310
 
+# Activate the venv
+source ~/venvs/310/bin/activate
+
+# Get all Python dependencies - very hacky, should be improved
+# Remove `dataclasses` from `setup.cfg`
+pip install wheel
+python.exe setup.py egg_info
+# Remove `[Testing]` line from ./python/arcticdb.egg-info/requires.txt
+pip install -r ./python/arcticdb.egg-info/requires.txt
+
 # Install mongod and azurite
 # TODO
 
