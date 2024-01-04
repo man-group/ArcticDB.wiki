@@ -5,7 +5,7 @@
 - We only require one reviewer.
   - If you are asked to review a change, but do not feel qualified to do so, then inform the author. Do not approve code in areas you do not understand.
   - If your change is risky or in a cross-cutting area you should consider asking two reviewers to review it.
-- For non-trivial code review comments, only the person making the PR comment should mark it as resolved. They should check that the comment has been addressed satisfactorily before doing so.
+- For non-trivial code review comments, only the person making the PR comment should mark it as resolved. They should check that the comment has been addressed satisfactorily before doing so. Anyone can mark comments as resolved if the comment author has replied that they're happy with the current state.
 - The PR author should merge their own PR, usually as soon as possible after it is approved and its CI has passed.
 - Our CI only runs automatically against PRs. You can help reduce our compute costs by only opening PRs when you want feedback from the rest of the team.
 - You should message your desired code reviewer when your PR is ready, rather than relying on them to monitor Github.
