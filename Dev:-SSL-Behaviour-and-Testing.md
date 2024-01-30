@@ -41,6 +41,8 @@ ac = Arctic(uri)
 ac.list_libraries()  # this call will fail with a bad SSL cert
 ```
 
+## VerifySSL Setting
+
 Configure ArcticDB verify SSL setting with:
 
 ```
