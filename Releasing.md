@@ -3,9 +3,9 @@
 This document details the release process for ArcticDB. 
 ArcticDB is released onto [PyPi](https://pypi.org/project/arcticdb/) and [conda-forge](https://anaconda.org/conda-forge/arcticdb).
 
-## 0. Check Internal Tests
+## 0. Check Internal Tests and Benchmark Results
 
-Check Man Group's internal tests against the release candidate. See "ArcticDB - Support Process" internal wiki page.
+Check Man Group's internal tests against the release candidate and benchmark. See "ArcticDB - Support Process" internal wiki page.
 
 ## 1. Create a new tag
 
@@ -152,6 +152,8 @@ To mark an ArcticDB package as broken:
 1. [Find all existing files for the given version](https://anaconda.org/conda-forge/arcticdb/files?version=1.6.0rc0&channel=main)
 2. Create a PR that adds a new file listing every file to be marked as broken. [Here's an example](https://github.com/conda-forge/admin-requests/pull/765).
 3. Wait for someone from the Core team to merge the PR.
+
+Files marked as broken can be [unmarked](https://github.com/conda-forge/admin-requests/blob/8e96f704c21ac6f1e45147ca395f9ecc8c65f310/examples/example-not-broken.yml#L2) afterward.
 
 # Hotfix Process
 
