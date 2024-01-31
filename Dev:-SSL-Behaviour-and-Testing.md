@@ -48,6 +48,8 @@ Configure ArcticDB verify SSL setting with:
 ```
 $env:ARCTICDB_S3Storage_VerifySSL_int=1  # verify
 $env:ARCTICDB_S3Storage_VerifySSL_int=0  # noverify
+
+$env:ARCTICDB_AWS_LogLevel_int=6
 ```
 
 Note that noverify still checks that the cert is unexpired. This is a constraint of the AWS S3 C++ SDK.
