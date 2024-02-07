@@ -129,7 +129,8 @@ Only do this for normal releases, not release candidates.
 After the PyPi release, draft release notes will appear [here](https://github.com/man-group/ArcticDB/releases/).
 
 Edit them and take particular care to announce API changes and describe important new features and
-bugfixes. When satisfied, decide whether to tick "set as latest release", and press publish.
+bugfixes. Share the draft internally to allow the PR submitter to amend if necessary.
+When satisfied, decide whether to tick "set as latest release", and press publish.
 
 Then copy the notes and announce the release in Slack, in the ArcticDB #general channel and the
 Man Group #arcticdb-announcements channel.
