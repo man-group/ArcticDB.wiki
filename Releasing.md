@@ -36,7 +36,9 @@ If promoting a pre-release:
 3. Click `Run workflow`
 
 If creating a patch release:
-If this is the first patch for this version you must create a branch of the version tag named `X.Y.x`. The patch branch for version `4.3.0` must be named `4.3.x` and be branched out of tag `v4.3.0`. All further patch versions must be released using that branch. Make your patch changes and open a PR to merge into `X.Y.z`. Later when running running the `Tag and Release` workflow you must specify the `X.Y.z` branch in the `use workflow from` field.
+1. If this is the first patch for this version you must create a branch of the version tag named `X.Y.x`. The patch branch for version `4.3.0` must be named `4.3.x` and be branched out of tag `v4.3.0`. All further patch versions must be released using that branch.
+2. Make your patch changes and open a PR to merge into `X.Y.z`.
+3. Later when running running the `Tag and Release` workflow you must specify the `X.Y.z` branch in the `use workflow from` field.
 
 The [build will now be running for the tag.](https://github.com/man-group/ArcticDB/actions/workflows/build.yml)
 
