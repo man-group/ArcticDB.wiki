@@ -290,3 +290,12 @@ cmake --preset windows-vs-2022 ./
 This will create a project located in `<arctic_repo_location>/ArcticDB/cpp/out/windows-vs-2022-build`.
 
 **Note** the preset enables `/MT` by default, you might need to lower the threads used by MSBuild in case of insufficient RAM.
+
+### Run tests with C++ breakpoints (MSVS)
+After generating a project
+1. Go to `View -> Solution Explorer`. Right click on `arcticdb_ext` project and select `Set as startup project`.
+2. Right click on `arcticdb_ext`. `Properties -> Debugging`
+    1. `Command` set the absolute path to python from your virtual environment
+    2. `Command Arguments` set to `-m pytest <absolute_path_to_tests>`
+
+Now running the code in Debug will be hitting breakpoints in code.
