@@ -180,7 +180,7 @@ git submodule update --init --recursive
 C:\Users\<username>\AppData\Local\Programs\Python\Python311\python.exe -m venv --symlinks ..\venvs\310
 
 # This step requires PowerShell to be running with admin privileges
-cd .\cpp\third_party\lmdbcxx\ & .\symlinks_srcs.ps1
+cd .\cpp\third_party\lmdbcxx\ & .\symlink_srcs.ps1
 
 # Activate the venv
 ..\venvs\310\Scripts\Activate.ps1
