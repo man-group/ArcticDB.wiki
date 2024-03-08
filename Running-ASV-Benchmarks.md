@@ -8,6 +8,14 @@ This is done by checking out, building and benchmarking each version.
 And the information is used to create graphics of the performance of the various versions on the various benchmarks.
 The latest benchmarks on the master versions can be seen [here](https://man-group.github.io/ArcticDB).
 
+The benchmarks get run automatically in the following cases:
+- nighty on the master branch - this updates the [performance graphs](https://man-group.github.io/ArcticDB/)
+- on push on any branch with open PR - this benchmarks the branch in PR against the master branch and if there is a regression of more than 15% the benchmarks fail
+
+Normally, ASV keeps track of the results in JSON files, but we are transforming them into data frames and store them in an ArcticDB database.
+There is a [special script](https://github.com/man-group/ArcticDB/blob/master/build_tooling/transform_asv_results.py) that helps in saving/extracting the jsons from the database.
+For more information on how to use it, read below.
+
 # Adding new benchmarks
 
 All of the code for the actual benchmarks is located in the _benchmarks_ folder.
@@ -26,13 +34,17 @@ It is important to understand how the each benchmark run is set up and torn down
 - setup - is called **before each benchmark run**, so any setup that is light on computation should go in here (e.g. initializing the Arctic client)
 - teardown - is the opposite of setup and is called **after each benchmark run**, so any cleanup that should be performed should go in here (be careful that you don't cleanup a library/symbol that is needed by a benchmark)
 
+If you have made any changes to the benchmarks, you need to run them locally at least once and push the changed [benchmarks.json](https://github.com/man-group/ArcticDB/blob/master/python/.asv/results/benchmarks.json) file to GitHub.
+**This file is very important for ASV and the results of the benchmarks will not be generated properly without it.**
+
 # Running the benchmarks on master
 
 There is a workflow that automatically benchmarks the latest master commit every night.
 But if you need to run it manually for some reason, you can issue a manual build from [here](https://github.com/man-group/ArcticDB/actions/workflows/analysis_workflow.yml) and click on the _Run workflow_ menu. 
 This will start a build that will benchmark only the latest version.
 
-If you need to benchmark **all commits** that are tracked, make sure to select the **run_all_benchmarks** option.
+If you have made changes to the benchmarks, you might need to regenerate all of the benchmarks.
+You will need to start a new manually build on master and select the **run_all_benchmarks** option.
 
 # Running the benchmarks on a non-master branch
 
@@ -50,24 +62,16 @@ If you have introduced any new hard dependencies, you need to add them to the _m
 After that you can simply run:
 ``` bash
 python -m asv run -v --show-stderr HEAD^! => if you want to benchmark only the latest commit
-OR
-python -m asv run -v --show-stderr HASHFILE:hashes_to_benchmark.txt -> if you want to benchmark all commits that are tracked
-!!! Make sure to add any new ones that might be needed !!!
 ```
 
-The benchmarks take between **30-60 minutes per commit** to run, depending on the machine.
-After the benchmarks have ran successfully, you can view the result by executing the following commands:
-``` bash
-python -m asv publish
-python -m asv preview
-```
-
-This will recreate the graphs of the results and will serve them as a web page on localhost.
+The benchmarks take between **~90 minutes per commit** to run, depending on the machine.
+After the benchmarks have ran successfully, you can view the result as output in the console.
+You cannot generate the results as an html in a non-master branch, as this is a limitation of ASV.
 
 ## GitHub Actions Run
 
-If you want to benchmark more than one commit(e.g. if you have added new benchmnarks), it might be better to run them on a GH Runner instead of locally. 
-You will again need to change the _asv.conf.json_ file to point to your branch instead on master (e.g. "branches": ["some_brnach"], )
+If you want to benchmark more than one commit(e.g. if you have added new benchmarks), it might be better to run them on a GH Runner instead of locally. 
+You will again need to change the _asv.conf.json_ file to point to your branch instead on master (e.g. "branches": ["some_branch"], )
 And if you have introduced any new hard dependencies, you need to add them to the _matrix_ of dependencies that will be installed.
 
 ![image](https://github.com/man-group/ArcticDB/assets/32372905/95d5d228-547d-4917-9e3c-c35c7c574f72)
@@ -76,14 +80,3 @@ Then push your changes and start a manual build from [here](https://github.com/m
 Make sure to select your branch and whether or not you want to run the benchmarks against all commits.
 
 ![image](https://github.com/man-group/ArcticDB/assets/32372905/b95a41a4-7487-44f7-a656-963536e938cc)
-
-After the build finished successfully, it will push the latest results to your branch and you can pull them and view them by executing:
-``` bash
-python -m asv publish
-python -m asv preview
-```
-
-This will recreate the graphs of the results and will serve them as a web page on localhost.
-
-You need to do this as your changes **will not be served to the regular page that is available online**.
-That page is updated only with the results from master.
