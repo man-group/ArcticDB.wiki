@@ -14,7 +14,6 @@ The benchmarks get run automatically in the following cases:
 
 Normally, ASV keeps track of the results in JSON files, but we are transforming them into data frames and store them in an ArcticDB database.
 There is a [special script](https://github.com/man-group/ArcticDB/blob/master/build_tooling/transform_asv_results.py) that helps in saving/extracting the jsons from the database.
-For more information on how to use it, read below.
 
 # Adding new benchmarks
 
