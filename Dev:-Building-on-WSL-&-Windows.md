@@ -53,7 +53,7 @@ source ~/venvs/310/bin/activate
 # Get all Python dependencies - very hacky, should be improved
 # Remove `dataclasses` from `setup.cfg`
 pip install wheel
-python.exe setup.py egg_info
+python setup.py egg_info
 # Remove `[Testing]` line from ./python/arcticdb.egg-info/requires.txt
 pip install -r ./python/arcticdb.egg-info/requires.txt
 
