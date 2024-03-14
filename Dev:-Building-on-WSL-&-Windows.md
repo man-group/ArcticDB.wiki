@@ -107,6 +107,10 @@ You will need to choose the correct cmake preset.
 
 File -> Settings -> Build, Execution, Deployment -> CMake, disable the Debug project and enable the linux-gcc-debug - linux-debug-build preset. Reload the CMake project and build the arcticdb_ext target.
 
+Create the symlink in the python folder
+
+`ln -s ../cpp/out/linux-gcc-debug-build/arcticdb/arcticdb_ext.cpython-310-x86_64-linux-gnu.so arcticdb_ext.so`
+
 ### Running VS Code on WSL
 
 1. Install VS Code **outside** of WSL
