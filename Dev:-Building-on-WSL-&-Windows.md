@@ -103,6 +103,9 @@ You can generate the protobuf Python stubs with:
 python setup.py protoc --build-lib python
 ```
 
+You will need to choose the correct cmake preset
+File -> Settings -> Build, Execution, Deployment -> CMake, disable the Debug project and enable the windows-cl-debug - windows-cl-debug preset. Reload the CMake project and build the arcticdb_ext target.
+
 ### Running VS Code on WSL
 
 1. Install VS Code **outside** of WSL
