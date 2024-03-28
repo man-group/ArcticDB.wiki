@@ -72,11 +72,11 @@ Do the following for each PR:
 3. Change [`recipe/meta.yaml`](https://github.com/conda-forge/arcticdb-feedstock/blob/main/recipe/meta.yaml)
 to update the following pieces of information:
     - `version`, pointing to the tag created in step 1
-    - `sha256sum` of the source tarball. In order to get this download the release tarball from GitHub. Then in a terminal (or GitBash on Windows) run:
+    - `sha256sum` of the source tarball. In order to get this [download](https://github.com/man-group/ArcticDB/tags) the release tarball from GitHub. Then in a terminal (or GitBash on Windows) run:
 `sha256sum ArcticDB-x.y.z.tar.gz`.
     - the build number (i.e. `number` under the `build` section) to `0`
     - the dependencies if they have changed since the last version in:
-      - [`setup.cfg`](https://github.com/man-group/ArcticDB/blob/master/setup.cfg)
+      - [`setup.cfg`](https://github.com/man-group/ArcticDB/blob/master/setup.cfg) (you can look at the diff like e.g. `git diff tags/v4.3.2rc2 tags/v4.4.0rc1 -- setup.cfg`)
       - [`environment_unix.yml`](https://github.com/man-group/ArcticDB/blob/master/environment_unix.yml)
 4. Push on your fork and create a PR to the feedstock targeting the base branch on `conda-forge/arcticdb`
 5. Rerender the feedstock's recipe to create Azure CI jobs' specification for all variants of the package 
