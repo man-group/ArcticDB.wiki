@@ -102,6 +102,11 @@ You can generate the protobuf Python stubs with:
 ```
 python setup.py protoc --build-lib python
 ```
+Choose the python interpreter
+
+File -> Settings -> Build, Execution, Deployment -> Python interpreter -> Add interpreter and add the Python venv created earlier.
+
+Right click cpp/CMakeLists.txt in the file explorer, and click Load CMake project. This will fail.
 
 You will need to choose the correct cmake preset.
 
