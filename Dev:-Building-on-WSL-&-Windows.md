@@ -95,16 +95,15 @@ Create `arcticdb/cpp/CMakeUserPresets.json with contents:
 
 where `<n>` is a suitable number of cores to build on for your machine. 12 works well on the Man Group machines.
 
-Set up CLion to use the venv you created earlier as your Python interpreter.
+Choose the python interpreter
+
+File -> Settings -> Build, Execution, Deployment -> Python interpreter -> Add interpreter and add the Python venv created earlier.
 
 You can generate the protobuf Python stubs with:
 
 ```
 python setup.py protoc --build-lib python
 ```
-Choose the python interpreter
-
-File -> Settings -> Build, Execution, Deployment -> Python interpreter -> Add interpreter and add the Python venv created earlier.
 
 Right click cpp/CMakeLists.txt in the file explorer, and click Load CMake project. This will fail.
 
