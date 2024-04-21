@@ -73,5 +73,5 @@ def read_to_df(lib_tool, key):
     cols = {}
     for idx, field_name in enumerate(field_names):
         cols[field_name] = frame_data.data[idx]
-        return pd.DataFrame(cols, columns=field_names)
+    return pd.DataFrame(cols, columns=field_names)
 ```
