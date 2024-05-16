@@ -68,7 +68,7 @@ To run a subset of benchmarks, use `--bench <regex>`.
 
 After running this once, if you are just changing the benchmarks, and not ArcticDB code itself, you can run the updated benchmarks without committing, and therefore rebuilding again with:
 ``` bash
-python3 -m asv run --python=python/.asv/env/28ce2c79fdbca74891d3623705fc0783/bin/python -v --show-stderr
+python3 -m asv run --python=python/.asv/env/<some hash>/bin/python -v --show-stderr
 ```
 where the path should be obvious from the first ASV run from `HEAD^!`
 
