@@ -27,6 +27,7 @@ Currently, we have the following 4 major groups of benchmarks:
 2. List functions - for benchmarking  operations such as listing symbols, versions, etc. against a local storage
 3. Local query builder - for benchmarking QB against a local storage (e.g. LMDB)
 4. Persistent Query Builder - for benchmarking QB against a persistent storage (e.g. AWS S3) so we can read bigger data size
+5. Resample - benchmarking resampling functionality. Parametrized over input rows, output rows, column types, and supported aggregators
 
 It is important to understand how the each benchmark run is set up and torn down:
 - setup_cache - is called only once, so any heavy computation should go in here (e.g. prepopulating some results in the DB)
@@ -62,6 +63,14 @@ After that you can simply run:
 ``` bash
 python -m asv run -v --show-stderr HEAD^! => if you want to benchmark only the latest commit
 ```
+
+To run a subset of benchmarks, use `--bench <regex>`.
+
+After running this once, if you are just changing the benchmarks, and not ArcticDB code itself, you can run the updated benchmarks without committing, and therefore rebuilding again with:
+``` bash
+python3 -m asv run --python=python/.asv/env/28ce2c79fdbca74891d3623705fc0783/bin/python -v --show-stderr
+```
+where the path should be obvious from the first ASV run from `HEAD^!`
 
 The benchmarks take between **~90 minutes per commit** to run, depending on the machine.
 After the benchmarks have ran successfully, you can view the result as output in the console.
