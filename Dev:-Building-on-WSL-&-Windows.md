@@ -85,10 +85,20 @@ Create `arcticdb/cpp/CMakeUserPresets.json with contents:
         "CMAKE_CXX_COMPILER": "g++"
       },
       "inherits": ["linux-debug"]
+    },
+    {
+      "name": "linux-gcc-release",
+      "cacheVariables": {
+        "CMAKE_MAKE_PROGRAM": "make",
+        "CMAKE_C_COMPILER": "gcc",
+        "CMAKE_CXX_COMPILER": "g++"
+      },
+      "inherits": ["linux-release"]
     }
   ],
   "buildPresets": [
-    {"name": "linux-debug-build", "configurePreset": "linux-gcc-debug", "targets": "arcticdb_ext", "jobs": <n> }
+    {"name": "linux-debug-build", "configurePreset": "linux-gcc-debug", "targets": "arcticdb_ext", "jobs": <n> },
+    {"name": "linux-release-build", "configurePreset": "linux-gcc-release", "targets": "arcticdb_ext", "jobs": <n> }
   ]
 }
 ```
