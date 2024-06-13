@@ -58,16 +58,16 @@ python setup.py egg_info
 pip install -r ./python/arcticdb.egg-info/requires.txt
 
 # Install mongod and azurite
-Install community edition
+# Install community edition
 https://www.mongodb.com/docs/manual/tutorial/install-mongodb-on-ubuntu/
 
 # Install azurite
-1. Install nvm
+# 1. Install nvm
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
 source ~/.bashrc
-2. Install npm using nvm
+# 2. Install npm using nvm
 npm install 16
-3. Install azurite using npm
+# 3. Install azurite using npm
 npm install -g azurite
 
 
