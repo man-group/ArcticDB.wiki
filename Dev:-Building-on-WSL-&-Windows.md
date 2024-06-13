@@ -57,7 +57,7 @@ python setup.py egg_info
 # Remove `[Testing]` line from ./python/arcticdb.egg-info/requires.txt
 pip install -r ./python/arcticdb.egg-info/requires.txt
 
-# Install mongod and azurite
+# Install mongodb
 # Install community edition
 https://www.mongodb.com/docs/manual/tutorial/install-mongodb-on-ubuntu/
 
