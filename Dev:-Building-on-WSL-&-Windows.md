@@ -58,7 +58,18 @@ python setup.py egg_info
 pip install -r ./python/arcticdb.egg-info/requires.txt
 
 # Install mongod and azurite
-# TODO
+Install community edition
+https://www.mongodb.com/docs/manual/tutorial/install-mongodb-on-ubuntu/
+
+# Install azurite
+1. Install nvm
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
+source ~/.bashrc
+2. Install npm using nvm
+npm install 16
+3. Install azurite using npm
+npm install -g azurite
+
 
 # Install x-11 libs, needed for clion UI
 sudo apt-get install libxi-dev libxtst6 libxrender1
