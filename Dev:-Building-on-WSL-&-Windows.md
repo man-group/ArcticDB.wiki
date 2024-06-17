@@ -78,7 +78,7 @@ sudo apt-get install libxi-dev libxtst6 libxrender1
 sudo apt-get install firefox
 ```
 
-### Install CLion within WSL
+### Set up CLion within WSL
 
 `sudo snap install clion --classic` and run with `clion &`
 
@@ -135,6 +135,12 @@ File -> Settings -> Build, Execution, Deployment -> CMake, disable the Debug pro
 Create the symlink in the python folder
 
 `ln -s ../cpp/out/linux-gcc-debug-build/arcticdb/arcticdb_ext.cpython-310-x86_64-linux-gnu.so arcticdb_ext.so`
+
+#### Debug C++ from a pytest
+
+Create a custom run configuration like the below. Consider saving it as a project file in your working copy. Then put a breakpoint in the C++ code and run the configuration in debug mode (select it, then Shift+F9).
+
+![image2023-8-17_14-15-40](https://github.com/man-group/ArcticDB/assets/25333060/13b8d959-c38f-4e00-97c3-0cb3fe30ec56)
 
 ### Running VS Code on WSL
 
