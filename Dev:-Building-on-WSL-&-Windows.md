@@ -66,7 +66,7 @@ https://www.mongodb.com/docs/manual/tutorial/install-mongodb-on-ubuntu/
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
 source ~/.bashrc
 # 2. Install npm using nvm
-npm install 16
+nvm install 16
 # 3. Install azurite using npm
 npm install -g azurite
 
