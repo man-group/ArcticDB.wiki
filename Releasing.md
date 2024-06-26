@@ -120,7 +120,7 @@ The conversion date will be two years from when the release is [published on Git
 ## 6. Docs
 
 To release the docs,
-- Create a tag `v<x.y.z>-docs` where `<x.y.z>` stands for Arcitc's version
+- Create a tag `v<x.y.z>-docs` where `<x.y.z>` stands for Arctic's version
   - From the cmdline you could use `git fetch --tags; git checkout v<x.y.z>; git tag v<x.y.z>-docs; git push origin --tags`
 - Run the [Docs Build action](https://github.com/man-group/ArcticDB/actions/workflows/docs_build.yml) for your new tag.  
 If this is the latest stable release of ArcticDB (i.e. not a backport) then also tick `latest`.
