@@ -110,14 +110,19 @@ mamba search 'conda-forge/label/arcticdb_rc::arcticdb==4.1.0rc0'  # RC
 mamba search 'conda-forge::arcticdb==4.0.0'  # Normal
 ```
 
-## 5. Update the BSL conversion table
+## 5. Create Branch for new Minors/Major
+If this is new minor or major (e.g. 2.0.0) or a minor (e.g. 1.5.0) off-master create a branch `X.Y.x` off the release tag. This is to ensure that the next patches are on top of the previous version. You should do this for release candidates. 
+
+(This way if a release candidate (e.g. `1.5.0rc0`) needs trial before promotion, we can fix potential bugs in the branch without having to pause non related dev merges to master.)
+
+## 6. Update the BSL conversion table
 
 If you are releasing either a major (e.g. 2.0.0) or a minor (e.g. 1.5.0) version, update the license conversion
 schedule table [in the readme](https://github.com/man-group/ArcticDB/blob/master/README.md).
 
 The conversion date will be two years from when the release is [published on GitHub](https://github.com/man-group/ArcticDB/releases/). This is not required if you are releasing a patch release.
 
-## 6. Docs
+## 7. Docs
 
 To release the docs,
 - Create a tag `v<x.y.z>-docs` where `<x.y.z>` stands for Arctic's version
@@ -129,7 +134,7 @@ Tick `Push the built docs to the docs-pages branch on github` box unless you are
 
 See the [Docs README](https://github.com/man-group/ArcticDB/blob/master/docs/README.md) for more information.
 
-## 7. Release Notes
+## 8. Release Notes
 
 Only do this for normal releases, not release candidates.
 
