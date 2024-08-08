@@ -7,7 +7,7 @@ Steps:
     - `cd cpp/out/infer-build`
     - `make -j8 arcticdb_proto` (needed to generate the header files at least)
     - `infer capture -j 8 --compilation-database compile_commands.json` OOMs without any `-j` argument. Takes around 14 minutes, have not optimised `-j` parameter, more cores could be used.
-    - `infer analyze -j 16` This stage is less memory intensive so more parallelism can be used. `--skip-analysis-in-path` argument did not work for me, so output will include `vcpkg_install/*`, `/usr/include/*`, and `third_party/*` files. Takes around 7 minutes.
+    - `infer analyze -j 16` This stage is less memory intensive so more parallelism can be used. `--skip-analysis-in-path` argument did not work for me, so output will include `vcpkg_install/*`, `/usr/include/*`, and `third_party/*` files. Takes around 7 minutes, have not optimised `-j` parameter, more cores could be used.
     - `infer explore --html` generates a directory `infer-out/report.html/` with an `index.html`, plus one page per issue found that can be explored in a browser.
 
 Other notes:
