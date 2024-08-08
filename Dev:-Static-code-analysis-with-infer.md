@@ -2,7 +2,7 @@ Steps:
 
 1. Browse to the [releases](https://github.com/facebook/infer/releases) page of the project, click on the latest, and download the Linux tarball from the assets section at the bottom
 2. Extract the contents, and ensure the bin directory inside is on the `$PATH`
-3. From the project root directory, run:
+3. From the ArcticDB project root directory, run:
     - `cmake -DCMAKE_EXPORT_COMPILE_COMMANDS=1 --preset linux-release -S cpp -B cpp/out/infer-build`
     - `cd cpp/out/infer-build`
     - `make -j8 arcticdb_proto` (needed to generate the header files at least)
