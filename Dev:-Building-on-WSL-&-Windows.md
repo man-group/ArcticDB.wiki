@@ -57,9 +57,14 @@ python setup.py egg_info
 # Remove `[Testing]` line from ./python/arcticdb.egg-info/requires.txt
 pip install -r ./python/arcticdb.egg-info/requires.txt
 
+# Install test dependencies
+# For CLion in WSL users, please start CLion in WSL terminal
+# Starting directly in Windows will run CLion in non-interactive mode,
+# Which .bashrc will not be source and mess up the enviromental setting of below dependencies
+
 # Install mongodb
 # Install community edition
-https://www.mongodb.com/docs/manual/tutorial/install-mongodb-on-ubuntu/
+# Please follow https://www.mongodb.com/docs/manual/tutorial/install-mongodb-on-ubuntu/
 
 # Install azurite
 # 1. Install nvm
