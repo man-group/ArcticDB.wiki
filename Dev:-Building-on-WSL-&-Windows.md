@@ -221,7 +221,7 @@ cd ~/source/ArcticDB
 git submodule update --init --recursive
 
 # Create venv - Python version can be changed in the obvious way. This step requires PowerShell to be running with admin privileges.
-C:\Users\<username>\AppData\Local\Programs\Python\Python311\python.exe -m venv --symlinks ..\venvs\310
+C:\Users\<username>\AppData\Local\Programs\Python\Python310\python.exe -m venv --symlinks ..\venvs\310
 
 # This step requires PowerShell to be running with admin privileges
 cd .\cpp\third_party\lmdbcxx\ & .\symlink_srcs.ps1
@@ -248,13 +248,14 @@ Open the ArcticDB directory from the CLion launcher screen.
 
 On Toolchains selection, select Visual Studio, set the architecture to amd64, *and* set it as the default by using the up arrow to move it above MinGW.
 
-In `cpp/CMakeLists.txt`, add the line:
+In `cpp/CMakeLists.txt`, add the lines:
 
 ```
-set(Python_EXECUTABLE "C:/Users/<username>/AppData/Local/Programs/Python/Python310/python.exe")
+set(Python_EXECUTABLE "C:/Users/<username>/AppData/Local/Programs/Python/Python310/python_d.exe")
+set(Python_LIBRARY "C:/Users/<username>/AppData/Local/Programs/Python/Python311/libs/python310_d.lib")
 ```
 
-immediately after the `cmake_minimum_required` line. Also in CMakePresets.json, update the relevant `buildPresets` array element:
+immediately after the `cmake_minimum_required` line (omit the `_d` suffix for release builds). Also in CMakePresets.json, update the relevant `buildPresets` array element:
 
 ```
 {"name": "windows-cl-debug", "configurePreset": "windows-cl-debug", "targets": "arcticdb_ext", "jobs": <n> }
@@ -272,8 +273,10 @@ Run the following command in an admin PowerShell terminal for the Python tests t
 
 ```
 # Modify 310 to other Python versions as appropriate
-New-Item -Path .\python\arcticdb_ext.cp310-win_amd64.pyd -ItemType SymbolicLink -Value .\cpp\out\windows-cl-debug-build\arcticdb\arcticdb_ext.cp310-win_amd64.pyd
+New-Item -Path .\python\arcticdb_ext_d.cp310-win_amd64.pyd -ItemType SymbolicLink -Value .\cpp\out\windows-cl-debug-build\arcticdb\arcticdb_ext_d.cp310-win_amd64.pyd
 ```
+
+Again, omit the `_d` suffix for release builds.
 
 # Native windows build with VS 2022
 ## Prerequisites
