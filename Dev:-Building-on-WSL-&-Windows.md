@@ -197,6 +197,28 @@ Create a custom run configuration like the below. Consider saving it as a projec
 5. **Make sure to change `program` and `args` fields to suit your needs**
 6. You can **Debug** with F5
 
+### Building a python wheel for a specific python version
+You'll need a python venv with the correct version (if you want a Python 3.10 wheel you can use the ~/venvs/310 setup earlier).
+If you e.g. want a 3.11 wheel you can set up the venv by:
+```
+# Install python 3.11
+sudo apt-get install python3.11-dev python3.11 python3.11-venv
+python3.11 -m venv ~/venvs/311
+
+# Install the required packages in the venv (repeat the steps from above)
+```
+
+Then you can build the wheel with:
+```
+cd ~/source/ArcticDB
+# Remove stale `CMakeCache.txt` if you're changing venv
+rm cpp/out/linux-release-build/CMakeCache.txt
+
+source ~/venvs/311/bin/activate
+python setup.py bdist_wheel
+```
+
+
 ## Windows Setup
 
 Do not share the same files across Windows and WSL as the filesystem performance is rubbish.
