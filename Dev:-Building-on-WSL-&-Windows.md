@@ -198,6 +198,10 @@ Create a custom run configuration like the below. Consider saving it as a projec
 6. You can **Debug** with F5
 
 ### Building a python wheel for a specific python version
+
+It's easiest to just download the wheel from the CI build. See how [here](https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-workflow-runs/downloading-workflow-artifacts). 
+Still if you need/want to do it locally:
+
 You'll need a python venv with the correct version (if you want a Python 3.10 wheel you can use the ~/venvs/310 setup earlier).
 If you e.g. want a 3.11 wheel you can set up the venv by:
 ```
