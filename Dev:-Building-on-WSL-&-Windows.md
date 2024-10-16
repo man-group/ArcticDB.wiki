@@ -44,8 +44,21 @@ sudo apt-get install build-essential gcc-11 cmake gdb
 sudo apt-get install zip pkg-config flex bison libkrb5-dev libsasl2-dev libcurl4-openssl-dev
 
 # Install Python and create venv
-sudo apt-get install python3-dev python3 python3-pip python3-venv
-python3 -m venv ~/venvs/310
+# AS the default python is 3.12 following step WILL NOT WORK (GRusev)
+<~not relevant~> sudo apt-get install python3-dev python3 python3-pip python3-venv
+# Use following commands:
+# based on : https://docs.vultr.com/how-to-install-python-and-pip-on-ubuntu-24-04
+sudo add-apt-repository ppa:deadsnakes/ppa
+sudo apt update
+sudo apt install python3.10
+sudo apt install python3.10-dev
+sudo apt install python3.10-venv
+
+#Just in cse there is another python on the system we will make link to proper one for us
+/usr/local/bin$ sudo ln -s /usr/bin/python3.10 /usr/local/bin/python
+
+# Create python virtual environment
+python -m venv ~/venvs/310
 
 # Activate the venv
 source ~/venvs/310/bin/activate
