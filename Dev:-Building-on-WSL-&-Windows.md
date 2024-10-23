@@ -210,6 +210,7 @@ Create a custom run configuration like the below. Consider saving it as a projec
 ```
 5. **Make sure to change `program` and `args` fields to suit your needs**
 6. You can **Debug** with F5
+7. To setup python tests (execute and debug in vscode) do: invoke Control Palette Alt+Ctrl+P > Python: Configure Tests > Select 'python'
 
 ### Building a python wheel for a specific python version
 
