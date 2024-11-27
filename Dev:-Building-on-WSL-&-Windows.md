@@ -241,6 +241,12 @@ python setup.py bdist_wheel
 
 ## Windows Setup
 
+There are two types of windows builds setups provided via presets.
+* Full MSVS build setup which creates a Visual Studio project. Using the `cl` compiler and the `MSBuild` provided by the `windows-vs-2022` preset. This is suitable for development and debugging with Visual Studio.
+*  `cl` + `Ninja` builds. They don't require a full installation of Visual Studio and are run on the CI.
+
+Make sure to use the same Visual Studio toolset as in `cpp/custom-triplets/x64-windows-static-msvc.cmake`. This is the only preset that we guarantee will compile successfully ArcticDB and its dependencies.
+
 Do not share the same files across Windows and WSL as the filesystem performance is rubbish.
 
 Download and run the Visual Studio installer, select "Desktop development with C++" and click "Install".
