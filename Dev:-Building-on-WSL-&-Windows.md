@@ -252,11 +252,14 @@ Make sure to use the same Visual Studio toolset as in `cpp/custom-triplets/x64-w
 > Search for "MSVC"
 > Tick MSVC v143 ... x64/x86 ... v14.41-17.11
 
-To use the custom triplet correct in CLion I also had to modify the windows preset as follows:
+To use the custom triplet correct in CLion I also had to create `cpp/CMakeUserPresets.json` as follows:
 
 ```
+{
+  "version": 3,
+  "configurePresets": [
     {
-      "name": "windows",
+      "name": "windows1441",
       "hidden": true,
       "generator": "Ninja",
       "environment": { "cmakepreset_expected_host_system": "Windows" },
@@ -267,6 +270,26 @@ To use the custom triplet correct in CLion I also had to modify the windows pres
         "VCPKG_TARGET_TRIPLET": "x64-windows-static-msvc"
       }
     },
+    {
+      "name": "windows-cl-debug1441",
+      "inherits": ["common_vcpkg", "windows1441"],
+      "description": "Debug features enabled, but linked against release Python",
+      "architecture": {
+        "value": "x64",
+        "strategy": "external"
+      },
+      "toolset": {
+        "value": "version=14.41,host=x64",
+        "strategy": "external"
+      }
+    },
+    { "name": "windows-cl-release1441",       "inherits": "windows-cl-debug1441",       "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }}
+  ],
+  "buildPresets": [
+    {"name": "windows-cl1441-debug",          "configurePreset": "windows-cl-debug1441",          "targets": "arcticdb_ext", "jobs": 14 },
+    {"name": "windows-cl1441-release",        "configurePreset": "windows-cl-release1441",        "targets": "arcticdb_ext", "jobs": 14 }
+  ]
+}
 ```
 
 Do not share the same files across Windows and WSL as the filesystem performance is rubbish.
