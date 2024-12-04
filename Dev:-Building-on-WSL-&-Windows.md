@@ -245,7 +245,29 @@ There are two types of windows builds setups provided via presets.
 * Full MSVS build setup which creates a Visual Studio project. Using the `cl` compiler and the `MSBuild` provided by the `windows-vs-2022` preset. This is suitable for development and debugging with Visual Studio.
 *  `cl` + `Ninja` builds. They don't require a full installation of Visual Studio and are run on the CI.
 
-Make sure to use the same Visual Studio toolset as in `cpp/custom-triplets/x64-windows-static-msvc.cmake`. This is the only preset that we guarantee will compile successfully ArcticDB and its dependencies.
+Make sure to use the same Visual Studio toolset as in `cpp/custom-triplets/x64-windows-static-msvc.cmake`. This is the only preset that we guarantee will compile successfully ArcticDB and its dependencies. To install the old 14.41 compiler launch the Visual Studio installer then,
+
+> Modify
+> Individual components
+> Search for "MSVC"
+> Tick MSVC v143 ... x64/x86 ... v14.41-17.11
+
+To use the custom triplet correct in CLion I also had to modify the windows preset as follows:
+
+```
+    {
+      "name": "windows",
+      "hidden": true,
+      "generator": "Ninja",
+      "environment": { "cmakepreset_expected_host_system": "Windows" },
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/MSVC/14.41.34120/bin/Hostx64/x64/cl.exe",
+        "CMAKE_CXX_COMPILER": "C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/MSVC/14.41.34120/bin/Hostx64/x64/cl.exe",
+        "VCPKG_OVERLAY_TRIPLETS": "C:/Users/Alex/source/ArcticDB/cpp/custom-triplets",
+        "VCPKG_TARGET_TRIPLET": "x64-windows-static-msvc"
+      }
+    },
+```
 
 Do not share the same files across Windows and WSL as the filesystem performance is rubbish.
 
@@ -322,6 +344,14 @@ Run the following command in an admin PowerShell terminal for the Python tests t
 # Modify 310 to other Python versions as appropriate
 New-Item -Path .\python\arcticdb_ext.cp310-win_amd64.pyd -ItemType SymbolicLink -Value .\cpp\out\windows-cl-debug-build\arcticdb\arcticdb_ext.cp310-win_amd64.pyd
 ```
+
+When building in debug mode I got errors like `python312_d.lib not found` when linking `test_unit_arcticdb` against Python. I also had to set our Cmake option,
+
+```
+ARCTICDB_MSVC_OMIT_RUNTIME_CHECKS=ON
+```
+
+To fix, I copied that file from the Python installation's `libs` folder to `${git_root}/cpp/out/windows-cl-debug-build`.
 
 # Native windows build with VS 2022
 ## Prerequisites
