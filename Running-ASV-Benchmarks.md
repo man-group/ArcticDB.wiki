@@ -118,9 +118,46 @@ Another thing to have in mind is that your test may run several times after setu
 
 Generally working with more data in our operations and having each measured operation last at least 1 sec  should be stable enough guideline when you have to deal with state of the symbol you work with. So going fast there is not best choice ...
 
-Note that 'repeat' can be either number *or* tuple - (min_repeat, max_repeat, max_time). That seems to be driving the override behavior of asv we saw for very fast time tests
+Note that 'repeat' can be either number *or* tuple - (min_repeat, max_repeat, max_time). 
 
-I would recommend you always have in mind also 'warmup_time' parameter. If the functionality is dependent on time when it is executed plan this before different stages so that final results does not fluctuate or are affected by previous operations
+Lastly what was discovered is that the value of "warmup_time" should plays significant role. Its default value is 1 sec and that is the time that will be used by asv for 'calibration' - ie the setup() is executed first during the calibration and then as many times as possible the time_test() function to fit within that time ("warmup_time") and after that the tear down function is executed. Thus as you can see during this warmup time you do not have predictable number of times for execution of time_test() function - it can be one or more times. You do not have setup-teardown cycle with each such function. Thus the best is to _exclude_ this parameter from the picture by assignign it value "0". Now the parameters are very meaningful and reliable:
+
+``` python
+class TestASV:
+    
+    rounds = 2
+    number = 2 
+    repeat = 3
+    min_run_count = 1
+    warmup_time=0
+
+    params = [1,2]
+```
+
+- we will have 5 threads total:
+  - one for setup_cache()
+  - 4 = rounds * len(params)
+- we will have total of 3 repetitions (in one thread) of 2 measurments (number=2 defines that). The sequence will be:
+  - Repetition X for X in repetitions
+     - setup()
+     - time_test()
+     - time_test()
+     - tear_down()
+
+Thereofore the suggested values perhaps would be for most of our tests:
+
+``` python
+    
+    rounds = 1
+    number = 1 
+    repeat = X # you can tune that
+    min_run_count = 1
+    warmup_time = 0
+
+    params = [a1...an] # you can tune that per your needs
+```
+
+Above example will have exactly len(params) threads, each repeating time test X times, and each repetition having its own setup followed by teardown()
 
 # Running the benchmarks on master
 
