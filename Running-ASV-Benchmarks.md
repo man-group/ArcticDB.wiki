@@ -37,6 +37,77 @@ It is important to understand how the each benchmark run is set up and torn down
 If you have made any changes to the benchmarks, you need to run them locally at least once and push the changed [benchmarks.json](https://github.com/man-group/ArcticDB/blob/master/python/.asv/results/benchmarks.json) file to GitHub.
 **This file is very important for ASV and the results of the benchmarks will not be generated properly without it.**
 
+# How many times a single time test will be executed?
+
+Although ASV has documentation, reading it might not help you plan and do your test properly with ArcticDB. The reason is because we are traying to benchmark library functions which have dependency on the current internal state of the symbol/library. That is especially true for functions like append when we want to append dataframe that is time indexed when to generate it and how to generate it. Then Wheat about finalize_staged_data() - this function would pose problem because it can be executed exactly once not more on a staged data, its consequent execution is doomed to failure. So how to assure you generate dataframes that are always in the future> What about to measure functions that have expensive setup and can be executed exactly once.
+
+Here are some ideas derived from experirience.
+
+To plan your tests you must know following specifics of asv:
+* asv runs test in separated processes. Thus knowing how many processes you have to "synchronize" over your scenario is important
+* asv debigging is not possible with simply using "print()" statememnts - the print statements can be seen in console only if part of setup_cache(). For other methods because they work in different threads the output is perhaps not kept. Only solution is to append logs in file or use logger library
+* there are several properties that influence repetitions of your time tests. Note that they are also related to the number of process that asv will create
+** rounds
+** number
+** repeat
+** params
+** the time that your code takes - if time is small then asv CAN AND WILL decide on its own and will not use your suggestions
+
+To test your hypothesis one can use following code:
+
+``` python
+class TestASV:
+    
+    rounds = 2
+    number = 2 
+    repeat = 3
+    min_run_count = 1
+
+    params = [1,2]
+
+    file = "/tmp/trace.txt"
+    
+    def setup_cache(self):
+
+        with open(TestASV.file, 'a') as f:
+            f.write(f">>>>>>>>>>>>>>>>>>>     At Setup_Cache\n")
+            f.write(f"  CWD            : {os.getcwd()}\n")
+            f.write(f"  PID: {psutil.Process()}\n\n")
+
+        return time.time()
+    
+    def setup(self, _time, param):
+
+        with open(TestASV.file, 'a') as f:
+            f.write(f">>>>>>>>>>>>>>>>>>>     At Setup-{_time}-{psutil.Process()}-{param}\n")
+            f.write(f"  CWD            : {os.getcwd()}\n")
+
+    def teardown(self, _time, param):
+
+        with open(TestASV.file, 'a') as f:
+            f.write(f">>>>>>>>>>>>>>>>>>>     At Teardown-{_time}-{psutil.Process()}-{param}\n")
+            f.write(f"  CWD            : {os.getcwd()}\n")
+
+    def time_test(self, _time, param):
+
+        with open(TestASV.file, 'a') as f:
+            f.write(f">>>>>>>>>>>>>>>>>>>     At time_test()-{_time}-{psutil.Process()}-{param}\n")
+            f.write(f"  CWD            : {os.getcwd()}\n")
+
+        time.sleep(1)
+```
+
+First run this code without commenting time.sleep(), observe the "/tmp/trace.txt" file. Do not dive deep, now just comment out time.sleep() and pay attention of the "/tmp/trace.txt" file. See the difference? Now the file is really huge, obviously many attempts were made to do measurment. Therefore the first rule to enforce the above stated variables to really work is to make the the time test be significant in terms of time for the machine so that its performance is more reliable and varied because of other processes that may run on the machine.
+
+Then once you have significant and relativly stable result of the test then most probably the above parameters will work.
+
+Here is my understanding:
+
+ - setup_cache() is executed exactly once in a separate process, that process is not used any more. The returned result will be available for other processes
+ - there will be one setup for and one teardown for each 2 time_test() methods (number parameter)
+ - There will be threads that equal to rounds*len(params)
+ - in each thread there will be rounds+1 repetitions of setup()-time_test()xnumber-teardown()
+
 # Running the benchmarks on master
 
 There is a workflow that automatically benchmarks the latest master commit every night.
