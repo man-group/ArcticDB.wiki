@@ -107,6 +107,8 @@ Here is my understanding:
  - there will be one setup for and one teardown for each 2 time_test() methods (number parameter)
  - There will be threads that equal to rounds*len(params)
  - in each thread there will be rounds+1 repetitions of setup()-time_test()xnumber-teardown()
+ - all tests will run in one and the same temporary directory
+ - all tests will have access to one and the same pre-setup returned result from setup_cache() which comes as first parameter to all your other methods
 
 # Running the benchmarks on master
 
