@@ -47,11 +47,13 @@ To plan your tests you must know following specifics of asv:
 * asv runs test in separated processes. Thus knowing how many processes you have to "synchronize" over your scenario is important
 * asv debigging is not possible with simply using "print()" statememnts - the print statements can be seen in console only if part of setup_cache(). For other methods because they work in different threads the output is perhaps not kept. Only solution is to append logs in file or use logger library
 * there are several properties that influence repetitions of your time tests. Note that they are also related to the number of process that asv will create
-** rounds
-** number
-** repeat
-** params
-** the time that your code takes - if time is small then asv CAN AND WILL decide on its own and will not use your suggestions
+  * rounds
+  * number
+  * repeat
+  * params
+  * the time that your code takes - if time is small then asv CAN AND WILL decide on its own and will not use your suggestions
+
+see [Asv timing logic](https://asv.readthedocs.io/en/stable/writing_benchmarks.html#timing) [Asv timing attributes](https://asv.readthedocs.io/en/stable/benchmarks.html#timing-benchmarks)
 
 To test your hypothesis one can use following code:
 
@@ -106,9 +108,17 @@ Here is my understanding:
  - setup_cache() is executed exactly once in a separate process, that process is not used any more. The returned result will be available for other processes
  - there will be one setup for and one teardown for each 2 time_test() methods (number parameter)
  - There will be threads that equal to rounds*len(params)
- - in each thread there will be rounds+1 repetitions of setup()-time_test()xnumber-teardown()
+ - in each thread there will be rounds+1 repetitions of setup()-time_test()xnumber-teardown() (note that + 1, that perhaps comes from ''calibrate'' psrt of the algorythm)
  - all tests will run in one and the same temporary directory
  - all tests will have access to one and the same pre-setup returned result from setup_cache() which comes as first parameter to all your other methods
+
+Having that information woulld help planning the excercise. Note that if you intend to create a signle library in setup_cache() then you must assure that you have enough number of symbols that are equal to the number of threads that asv will create otherwise you might end up with very hard to debug timing problems. You can exchange info inside repetitions in a single process but you cannot exchange information between processes. Luckily we have library which could have a shared symbol ;-) for interprocess communication. 
+
+Another thing to have in mind is that your test may run several times after setup and before tear down. So if you have some logic that will be affected make sure you avoid it.
+
+Generally working with more data in our operations and having each measured operation last at least 1 sec  should be stable enough guideline when you have to deal with state of the symbol you work with. So going fast there is not best choice ...
+
+
 
 # Running the benchmarks on master
 
