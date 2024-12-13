@@ -118,7 +118,9 @@ Another thing to have in mind is that your test may run several times after setu
 
 Generally working with more data in our operations and having each measured operation last at least 1 sec  should be stable enough guideline when you have to deal with state of the symbol you work with. So going fast there is not best choice ...
 
+Note that 'repeat' can be either number *or* tuple - (min_repeat, max_repeat, max_time). That seems to be driving the override behavior of asv we saw for very fast time tests
 
+I would recommend you always have in mind also 'warmup_time' parameter. If the functionality is dependent on time when it is executed plan this before different stages so that final results does not fluctuate or are affected by previous operations
 
 # Running the benchmarks on master
 
