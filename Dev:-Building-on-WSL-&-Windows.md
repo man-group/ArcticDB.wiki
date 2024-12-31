@@ -173,8 +173,12 @@ Create a custom run configuration like the below. Consider saving it as a projec
 > Could NOT find Python (missing: Development.Module)
 > ```
   try to delete your build directory(_cpp/out_) and rebuild 
+4. Install the [C/C++](https://marketplace.visualstudio.com/items?itemName=ms-vscode.cpptools) and [Python](https://marketplace.visualstudio.com/items?itemName=ms-python.python) extensions for VSCode
 
-4. To debug, you need to create a `launch.json` file in the `.vscode` folder and you can use the following example json:
+#### Debugging with **gdb** in VS Code
+
+This is easier to do because it runs out-of-the-box but the **lldb approach from the next section is preferred**.
+You need to create a `launch.json` file in the `.vscode` folder and you can use the following example json:
 
 ``` json
 {
@@ -209,6 +213,41 @@ Create a custom run configuration like the below. Consider saving it as a projec
     ]
 }
 ```
+5. **Make sure to change `program` and `args` fields to suit your needs**
+6. You can **Debug** with F5
+7. To setup python tests (execute and debug in vscode) do: invoke Control Palette Alt+Ctrl+P > Python: Configure Tests > Select 'python'
+
+#### Debugging with **lldb** in VS Code
+
+This is the preferred method for debugging in VS Code because `lldb` is much faster than `gdb` and gives much richer information.
+To set it up you will need to:
+1. Install `lldb` on you WSL machine - `sudo apt -y install lldb`
+2. Install the [CodeLLDB](https://marketplace.visualstudio.com/items?itemName=vadimcn.vscode-lldb) extension for VS Code
+3. Create a _launch.json_ file in the _.vscode_ directory of the project that you want to debug, here is an example such file:
+
+``` json
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "(lldb) Launch",
+            "type": "lldb",
+            "request": "launch",
+            "program": "/full/path/to/your/python",
+            "args": [
+                // "-m",
+                // "pytest",
+                // "tests/hypothesis/arcticdb/test_resample.py",
+                "min_repro.py"
+            ],
+            // "cwd": "${workspaceFolder}/python",
+            "cwd": "${workspaceFolder}",
+            "env": [],
+        }
+    ]
+}
+```
+
 5. **Make sure to change `program` and `args` fields to suit your needs**
 6. You can **Debug** with F5
 7. To setup python tests (execute and debug in vscode) do: invoke Control Palette Alt+Ctrl+P > Python: Configure Tests > Select 'python'
