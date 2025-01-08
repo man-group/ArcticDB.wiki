@@ -125,9 +125,9 @@ The conversion date will be two years from when the release is [published on Git
 ## 7. Docs
 
 To release the docs,
-- Create a tag `v<x.y.z>-docs` where `<x.y.z>` stands for Arctic's version
-  - From the cmdline you could use `git fetch --tags; git checkout v<x.y.z>; git tag v<x.y.z>-docs; git push origin --tags`
-- Run the [Docs Build action](https://github.com/man-group/ArcticDB/actions/workflows/docs_build.yml) for your new tag.  
+- Create a tag `v<x.y.z>-docs` where `<x.y.z>` stands for Arctic's version.
+  - From the cmdline you could use `git fetch --tags; git checkout v<x.y.z>; git tag v<x.y.z>-docs; git push origin tag v<x.y.z>-docs`
+- Run the [Docs Build action](https://github.com/man-group/ArcticDB/actions/workflows/docs_build.yml) for your new tag. Use the dropdown to select which branch's workflow files to use (typically `master`). Input the number of the release (e.g. `5.1.2`)  
 If this is the latest stable release of ArcticDB (i.e. not a backport) then also tick `latest`.
 Tick `Push the built docs to the docs-pages branch on github` box unless you are testing the docs build. Normally you would tick this, because the publish action reads from there.
 - Run the [Docs Publish action](https://github.com/man-group/ArcticDB/actions/workflows/docs_publish.yml) with the Prod environment.  The Publish action needs approval and will upload to https://docs.arcticdb.io (hosted by Cloudflare Pages).
