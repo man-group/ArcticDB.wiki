@@ -483,3 +483,27 @@ After generating a project
     2. `Command Arguments` set to `-m pytest <absolute_path_to_tests>`
 
 Now running the code in Debug will be hitting breakpoints in code.
+
+### Setup AWS credential for running STS-related test
+Due to the C++ binaries will hold a copy of enviornment variable once started, it is impossible to update AWS_CONFIG_FILE on pytest setup, as on Linux.
+Therefore manual setup of AWS credential is necessary.
+Please run below script to create the credential.
+Note: default aws config will be overwritten
+1. Set Enviornment variables `ARCTICDB_REAL_S3_ENDPOINT`, `ARCTICDB_REAL_S3_REGION`, `ARCTICDB_REAL_S3_BUCKET`, `ARCTICDB_REAL_S3_ACCESS_KEY` and `ARCTICDB_REAL_S3_SECRET_KEY` (`set VAR=VALUE` on cmd, `$env:VAR = 'VALUE'` on powershell)
+2. Replace `USERNAME`, `TEST_ROLE` and `POLICY_NAME` with any lawful string preferred in the below script.
+3. Run 
+```
+from arcticdb.storage_fixtures.s3 import real_s3_sts_from_environment_variables, real_s3_sts_resources_ready
+from arcticdb_ext.storage import NativeVariantStorage
+import os
+config_file_path = os.path.expanduser(os.path.join('~', '.aws', 'config'))
+f = real_s3_sts_from_environment_variables(
+  user_name=[USERNAME], 
+  role_name=[TEST_ROLE]',
+  policy_name=[POLICY_NAME]', 
+  profile_name='sts_test_profile', 
+  native_config=NativeVariantStorage(), # Setting here is purposely wrong to see whether it will get overridden later
+  config_file_path=config_file_path
+)
+real_s3_sts_resources_ready(f)
+``` 
