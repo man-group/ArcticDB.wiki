@@ -280,6 +280,14 @@ python setup.py bdist_wheel
 
 ## Windows Setup
 
+### git Setup
+* Install msysgit with symlink support (Need to manually check the box)
+* Run `git config --global core.symlinks true` to enable global symlink support
+* Always run git command with admin permission as `mklink` requires it
+* To restore missing symbolic link, run `git restore -- SYMLINK_PATH`
+
+### Build
+
 There are two types of windows builds setups provided via presets.
 * Full MSVS build setup which creates a Visual Studio project. Using the `cl` compiler and the `MSBuild` provided by the `windows-vs-2022` preset. This is suitable for development and debugging with Visual Studio.
 *  `cl` + `Ninja` builds. They don't require a full installation of Visual Studio and are run on the CI.
