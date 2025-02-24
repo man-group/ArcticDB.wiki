@@ -167,6 +167,8 @@ During development of asv test you might want to run only this test and not alwa
 asv run --python=same -v --show-stderr --bench .*myTest.*
 ```
 
+This will save expensive compilation and jump directly to execution of the sepcified test(s)
+
 ## ASV test checks.
 
 Asv uses benchmark.json to store meta information for each test, including a hash of its code. Thus each test change triggers new version number created in this benchmark.json file. If you fail to push ne version of this json file with your test or test modification the next execution of tests will fail most likely. Another reason of failure could be that a test cannot be executed due to error, which might be caused in another test based on current modification. Therefore it is advised before making final commit to run from command line a small asv test check utility which should check both cases and warn you:
