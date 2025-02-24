@@ -207,6 +207,10 @@ And if you have introduced any new hard dependencies, you need to add them to th
 ![image](https://github.com/man-group/ArcticDB/assets/32372905/95d5d228-547d-4917-9e3c-c35c7c574f72)
 
 Then push your changes and start a manual build from [here](https://github.com/man-group/ArcticDB/actions/workflows/analysis_workflow.yml).
-Make sure to select your branch and whether or not you want to run the benchmarks against all commits.
+Make sure to select your branch and whether or not you want to run the benchmarks against all commits. Options
 
-![image](https://github.com/man-group/ArcticDB/assets/32372905/b95a41a4-7487-44f7-a656-963536e938cc)
+ - LMDB / REAL - when LMDB is chosen the primary set of tests will be executed on the test runner machine with LMDB database. REAL will run Amazon S3 and any other tests with shared storage.
+ - "Specify regular expression for specific tests to be executed" if specified this will override otevious selection and will run only the test(s) that matches the regular expression that is passed there
+
+![image](https://github.com/user-attachments/assets/240ec7a2-8de6-4385-977d-8e59c98d4f0b)
+(old) ![image](https://github.com/man-group/ArcticDB/assets/32372905/b95a41a4-7487-44f7-a656-963536e938cc)
