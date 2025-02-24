@@ -194,6 +194,12 @@ python3 -m asv run --python=python/.asv/env/<some hash>/bin/python -v --show-std
 ```
 where the path should be obvious from the first ASV run from `HEAD^!`
 
+During development of asv test you might want to run only this test and not always with the branch head. To do that you can use this line:
+
+``` bash
+asv run --python=same -v --show-stderr --bench .*myTest.*
+```
+
 The benchmarks take between **~90 minutes per commit** to run, depending on the machine.
 After the benchmarks have ran successfully, you can view the result as output in the console.
 You cannot generate the results as an html in a non-master branch, as this is a limitation of ASV.
@@ -213,4 +219,4 @@ Make sure to select your branch and whether or not you want to run the benchmark
  - "Specify regular expression for specific tests to be executed" if specified this will override otevious selection and will run only the test(s) that matches the regular expression that is passed there
 
 ![image](https://github.com/user-attachments/assets/240ec7a2-8de6-4385-977d-8e59c98d4f0b)
-(old) ![image](https://github.com/man-group/ArcticDB/assets/32372905/b95a41a4-7487-44f7-a656-963536e938cc)
+
