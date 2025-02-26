@@ -159,16 +159,6 @@ Thereofore the suggested values perhaps would be for most of our tests:
 
 Above example will have exactly len(params) threads, each repeating time test X times, and each repetition having its own setup followed by teardown()
 
-## Runing specific tests
-
-During development of asv test you might want to run only this test and not always with the branch head. To do that you can use this line:
-
-``` bash
-asv run --python=same -v --show-stderr --bench .*myTest.*
-```
-
-This will save expensive compilation and jump directly to execution of the sepcified test(s)
-
 ## ASV test checks.
 
 Asv uses benchmark.json to store meta information for each test, including a hash of its code. Thus each test change triggers new version number created in this benchmark.json file. If you fail to push ne version of this json file with your test or test modification the next execution of tests will fail most likely. Another reason of failure could be that a test cannot be executed due to error, which might be caused in another test based on current modification. Therefore it is advised before making final commit to run from command line a small asv test check utility which should check both cases and warn you:
@@ -220,6 +210,18 @@ where the path should be obvious from the first ASV run from `HEAD^!`
 The benchmarks take between **~90 minutes per commit** to run, depending on the machine.
 After the benchmarks have ran successfully, you can view the result as output in the console.
 You cannot generate the results as an html in a non-master branch, as this is a limitation of ASV.
+
+
+## Runing specific tests
+
+During development of asv test you might want to run only some tests and not always compile from the HEAD of the branch. To do that you can use this line:
+
+``` bash
+asv run --python=same -v --show-stderr --bench .*myTest.*
+```
+
+This will run the benchmark from the same venv you're running, which allows you to be in charge of compilation (e.g. compile as debug, iterate faster with small changes).
+This saves expensive compilation and jumps directly to execution of the sepcified test(s).
 
 
 ## GitHub Actions Run
