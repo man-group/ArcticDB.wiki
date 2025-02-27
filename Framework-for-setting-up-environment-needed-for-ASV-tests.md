@@ -63,3 +63,108 @@ This design provides the foundation for creating concrete implementations for se
 Some setups can be reusable in the future for ASV or other tests. In those cases, it makes sense to provide concrete solutions (implementations of the base class).
 
 However, some tests may have unique needs and thus reuse of any setup logic outside of the base framework for accessing shared persistent and modifiable storage space is not applicable. For these cases, a general-purpose, no-setup class is available -  GeneralUseCaseNoSetup. It provides only the framework for accessing storage spaces safely, no other additional logic
+
+# Utility Classes for setting up environemnt
+
+The EnvConfigurationBase base class also provides the ability to build specialized classes to facilitate specific setups on the persistent space of the storage, which will help run ASV tests for non-modifiable ArcticDB operations like read(), list_snapshots(), etc.
+
+## Why Classes Instead of Functions?
+
+Let's take the GeneralSetupLibraryWithSymbols class as an example. Its purpose is to provide a configurable setup for tests that require a structure where we have one library and symbols with a specified number of rows.
+
+To build such a structure on specific storage, we need data on how many symbols to create and how many rows they should have. We can easily pass that information, but then we need to return a certain structure containing all the necessary details, such as the library name, symbol names, and their properties (in our case, rows). In general, this could also include the number of versions, snapshots, metadata, etc. As you can see, there is plenty of information that might be needed in the current and future cases.
+
+It is unhealthy to assume that all tests will require the same data structure. Thus, it is better to envision that some tests will need tiny symbols, some wide, others with indexes, and some without indexes, etc.
+
+After creating the structure, you will need to use it in your tests to iterate over it. So, how exactly should the returned structure look? A list? A dictionary? But wait, ASV actually works with lists of lists, while other usage scenarios might work differently.
+
+If we select the approach of creating a function, it cannot satisfy all needs. Yes, it will look simple, but only because we are thinking of exactly one or two cases.
+
+Therefore, we need to avoid restricting such logic and make it open and upgradable. The only way to achieve that is through specialized classes.
+
+Yes, they require more effort and code, but they provide lots of flexibility and are open for extensions and different usage patterns.
+
+## How to Integrate This into ASV?
+
+Here is an example with the GeneralSetupLibraryWithSymbols utility class that will provide clarity on how to use it and the motivation behind the design.
+
+`
+class AWSWideDataFrameTests:
+
+    rounds = 1
+    number = 3 # invokes 3 times the test runs between each setup-teardown 
+    repeat = 1 # defines the number of times the measurements will invoke setup-teardown
+    min_run_count = 1
+    warmup_time = 0
+
+    timeout = 1200
+
+	
+    SETUP_CLASS = (GeneralSetupLibraryWithSymbols(storage=Storage.AMAZON, # We must define the type of the storage to be used
+                                                  # Define UNIQUE STRING for persistent libraries names 
+                                                  # as well as name of unique storage prefix
+                                                  prefix="WIDE_TESTS", 
+												  # Library options can be passed via constructors
+                                                  library_options=LibraryOptions(rows_per_segment=1000, columns_per_segment=1000))
+					# As ASV can use parameters in certain way we can make sure we pass the 
+					# parameters to the class instance (then we use class instance to pass the parameters
+					# back to asv. And the class must always assume that those parameters passed 
+					# are asv type parameters
+                    .set_params([
+                        [2500, 3000],
+                        [15000, 30000]]))
+
+    params = SETUP_CLASS.get_parameter_list()
+    param_names = ["num_rows", "num_cols"] 
+
+    def setup_cache(self):
+	    # at setup_cache we invoke setting up persistant environment setup
+		# In our case the GeneralSetupLibraryWithSymbols implements specific logic
+		# needed for check_ok() method to provide info if setup is ok
+		# and setup_all() to do initial setup if not ok
+        setup_env = AWSWideDataFrameTests.SETUP_CLASS.setup_environment() 
+		
+		# Now because ASV will run tests in other processes
+		# those processes will have their own instance of GeneralSetupLibraryWithSymbols
+		# the only way to synchronice the processes is to serialize
+		# the class info and then in setup() to create new instance that will
+		# have the needed information
+        info = setup_env.get_storage_info()
+        setup_env.logger().info(f"storage info object: {info}")
+		
+		# if we have test with modifyable lib we can safely wipe out all
+		setup_env.remove_all_modifiable_libraries()
+		
+		# this is the only way to pass the info from the setup process to the other proceess
+        return info 
+
+    def setup(self, storage_info, num_rows, num_cols):
+		# Now after creating the process instance with the data from the
+		# setup process instance we can be sure that all is synchronized
+        self.storage = GeneralSetupLibraryWithSymbols.from_storage_info(storage_info)
+		
+		# As the specialized class works on persistent storage we obtain
+		# the library where the environment is setup 
+		self.lib = self.storage.get_library() 
+		
+		## Writing into library that has suffix same as process
+        ## will protect ASV processes from writing on one and same symbol
+        ## this way each one is going to have its unique library
+        self.write_library = self.storage.get_modifiable_library(os.getpid())
+		
+    def tear_down(self)
+		## Delete our modifyable library
+        self.storage.delete_modifiable_library(os.getpid())
+		
+		
+    def time_read_wide(self, storage_info, num_rows, num_cols):
+		# Easiest way to get access to symbol is to use
+		# exact parameters used for its creation, therefore
+		# the utility class provides functions that are used for symbol
+		# creation and later in test for accessing it
+        sym = self.storage.get_symbol_name(num_rows, num_cols)
+        .....
+		# In similar fashion utility classes may override the library 
+		# names if the setup they create requires more libraries
+`
+
