@@ -118,53 +118,54 @@ class AWSWideDataFrameTests:
     param_names = ["num_rows", "num_cols"] 
 
     def setup_cache(self):
-	    # at setup_cache we invoke setting up persistant environment setup
-		# In our case the GeneralSetupLibraryWithSymbols implements specific logic
-		# needed for check_ok() method to provide info if setup is ok
-		# and setup_all() to do initial setup if not ok
+	# at setup_cache we invoke setting up persistant environment setup
+	# In our case the GeneralSetupLibraryWithSymbols implements specific logic
+	# needed for check_ok() method to provide info if setup is ok
+	# and setup_all() to do initial setup if not ok
         setup_env = AWSWideDataFrameTests.SETUP_CLASS.setup_environment() 
 		
-		# Now because ASV will run tests in other processes
-		# those processes will have their own instance of GeneralSetupLibraryWithSymbols
-		# the only way to synchronice the processes is to serialize
-		# the class info and then in setup() to create new instance that will
-		# have the needed information
+	# Now because ASV will run tests in other processes
+	# those processes will have their own instance of GeneralSetupLibraryWithSymbols
+	# the only way to synchronice the processes is to serialize
+	# the class info and then in setup() to create new instance that will
+	# have the needed information
         info = setup_env.get_storage_info()
         setup_env.logger().info(f"storage info object: {info}")
 		
-		# if we have test with modifyable lib we can safely wipe out all
-		setup_env.remove_all_modifiable_libraries()
+	# if we have test with modifyable lib we can safely wipe out all
+	setup_env.remove_all_modifiable_libraries()
 		
-		# this is the only way to pass the info from the setup process to the other proceess
+	# this is the only way to pass the info from the setup process to the other proceess
         return info 
 
     def setup(self, storage_info, num_rows, num_cols):
-		# Now after creating the process instance with the data from the
-		# setup process instance we can be sure that all is synchronized
+	# Now after creating the process instance with the data from the
+	# setup process instance we can be sure that all is synchronized
         self.storage = GeneralSetupLibraryWithSymbols.from_storage_info(storage_info)
 		
-		# As the specialized class works on persistent storage we obtain
-		# the library where the environment is setup 
-		self.lib = self.storage.get_library() 
+	# As the specialized class works on persistent storage we obtain
+	# the library where the environment is setup 
+	self.lib = self.storage.get_library() 
 		
-		## Writing into library that has suffix same as process
+	# Writing into library that has suffix same as process
         ## will protect ASV processes from writing on one and same symbol
         ## this way each one is going to have its unique library
         self.write_library = self.storage.get_modifiable_library(os.getpid())
 		
+
     def tear_down(self)
-		## Delete our modifyable library
+	## Delete our modifyable library
         self.storage.delete_modifiable_library(os.getpid())
 		
 		
     def time_read_wide(self, storage_info, num_rows, num_cols):
-		# Easiest way to get access to symbol is to use
-		# exact parameters used for its creation, therefore
-		# the utility class provides functions that are used for symbol
-		# creation and later in test for accessing it
+	# Easiest way to get access to symbol is to use
+	# exact parameters used for its creation, therefore
+	# the utility class provides functions that are used for symbol
+	# creation and later in test for accessing it
         sym = self.storage.get_symbol_name(num_rows, num_cols)
         .....
-		# In similar fashion utility classes may override the library 
-		# names if the setup they create requires more libraries
+	# In similar fashion utility classes may override the library 
+	# names if the setup they create requires more libraries
 `
 
