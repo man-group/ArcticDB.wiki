@@ -100,19 +100,20 @@ class AWSWideDataFrameTests:
     timeout = 1200
 
 	
-    SETUP_CLASS = (GeneralSetupLibraryWithSymbols(storage=Storage.AMAZON, # We must define the type of the storage to be used
+    SETUP_CLASS = (GeneralSetupLibraryWithSymbols(storage=Storage.AMAZON, # Must define the type of the storage to be used
                                                   # Define UNIQUE STRING for persistent libraries names 
-                                                  # as well as name of unique storage prefix
+                                                  # it will also be used for creating unique storage prefix for this test 
+                                                  # for modifiable libraries
                                                   prefix="WIDE_TESTS", 
-												  # Library options can be passed via constructors
+						  # Library options can be passed via constructors
                                                   library_options=LibraryOptions(rows_per_segment=1000, columns_per_segment=1000))
-					# As ASV can use parameters in certain way we can make sure we pass the 
-					# parameters to the class instance (then we use class instance to pass the parameters
-					# back to asv. And the class must always assume that those parameters passed 
-					# are asv type parameters
-                    .set_params([
-                        [2500, 3000],
-                        [15000, 30000]]))
+  					          # As ASV can use parameters in certain way we can make sure we pass the 
+					          # parameters to the class instance (then we use class instance to pass the parameters
+ 					          # back to asv. And the class must always assume that those parameters passed 
+					          # are asv type parameters
+                                                  .set_params([
+                                                      [2500, 3000],
+                                                      [15000, 30000]]))
 
     params = SETUP_CLASS.get_parameter_list()
     param_names = ["num_rows", "num_cols"] 
