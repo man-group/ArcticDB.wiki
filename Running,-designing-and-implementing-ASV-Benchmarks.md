@@ -235,8 +235,41 @@ And if you have introduced any new hard dependencies, you need to add them to th
 Then push your changes and start a manual build from [here](https://github.com/man-group/ArcticDB/actions/workflows/analysis_workflow.yml).
 Make sure to select your branch and whether or not you want to run the benchmarks against all commits. Options
 
- - LMDB / REAL - when LMDB is chosen the primary set of tests will be executed on the test runner machine with LMDB database. REAL will run Amazon S3 and any other tests with shared storage.
- - "Specify regular expression for specific tests to be executed" if specified this will override otevious selection and will run only the test(s) that matches the regular expression that is passed there
+* LMDB / REAL / ALL - when LMDB is chosen the primary set of tests will be executed on the test runner machine with LMDB database. REAL will run Amazon S3 and any other tests with shared storage.
+* "Specify regular expression for specific tests to be executed" if specified this will override otevious selection and will run only the test(s) that matches the regular expression that is passed there
 
 ![image](https://github.com/user-attachments/assets/240ec7a2-8de6-4385-977d-8e59c98d4f0b)
 
+## Understanding and implementing peakmem benchmarks
+
+According to ASV documentation: 
+_The peak memory benchmark also counts memory usage during the setup routine, which may confound the benchmark results. One way to avoid this is to use setup_cache instead._
+
+That means that the heavier we utilize setup() method, the more things we do and add as self variables, the more we will affect the final number of the benchmark. And the less information we will have for the actual memory efficiency of the process we measure - hence we might end up taking wrong decisions based on wrong assumptions. (at least I made some in some cases)
+
+Because of that specific majority of our benchamrks cannot be used to make any judjements other than the fact that eventually we become more or less efficient with memory over time. Unfortunately from the data they provide we cannot make any other conclusions.
+
+Due to the fact that most of our tests need to do work in the setup() we cannot fallback on the advise of ASV team to use setup_cache() for all our tests
+
+A way to solve this problem is to establish the baseline memory, make it evident and add it to results and the final graph so that it is clear what is its number. To that we can add one more parameter to all tests "measurment_type" with two values - "baseline" and "test_process". If we do that our test would look like this and the results will start to look like this:
+
+`
+def peakmem_some_test(self, measurment_type):
+    if measurment_type == "baseline":
+        return
+    do_test()
+
+ 
+             ============================ =======
+                     measurment_type
+             ---------------------------- -------
+                      baseline             2.66G
+                    test_process           3.17G
+             ============================ =======	
+`
+
+Having this table it is easier to see that actual peakmemmory of the measured process is the difference between the two numbers. then having this on  the result graphics will make clear what is the measured process peamkmem
+
+The good thing of this approach is that it is easy to do and does not change anything in our results. In other words it can be added ASAP without any other side effect than some small increase of run time which is not comparable at all with the time of the actual test but quite fast
+
+Note that with pytest memray library this can be avoided as the setup can be moved to a special fixture for the test and then leave only the code that need to be measured in the test
