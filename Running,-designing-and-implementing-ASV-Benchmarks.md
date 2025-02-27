@@ -254,10 +254,11 @@ Due to the fact that most of our tests need to do work in the setup() we cannot 
 A way to solve this problem is to establish the baseline memory, make it evident and add it to results and the final graph so that it is clear what is its number. To that we can add one more parameter to all tests "measurment_type" with two values - "baseline" and "test_process". If we do that our test would look like this and the results will start to look like this:
 
 `
-def peakmem_some_test(self, measurment_type):
-    if measurment_type == "baseline":
-        return
-    do_test()
+
+    def peakmem_some_test(self, measurment_type):
+        if measurment_type == "baseline":
+            return
+        do_test()
 
  
              ============================ =======
