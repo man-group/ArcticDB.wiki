@@ -36,5 +36,30 @@ This space is exactly like the Persistent Space. It is used to test the framewor
 
 Note, that above abstraction with prefixes works with LMDB too as this time it will be the folder structure and the name of folders.
 
+# EnvConfigurationBase class
 
+That abstraction is used as foundation behind the motivation to create an abstract class EnvConfigurationBase that will hide all those complexitied and provide easy and safe way to access shared storages and write asv tests that are safely isolated from each other.
 
+For persistent space operations it provides the asv test developer with following methods:
+
+* get_library(<optional_suffix>) gets or creates a library if it doesn't exist, using the name of the test with an optional suffix on shared space.
+* get_arctic_client_persistent()
+* For obvious reasons, no delete convenience methods are available.
+* set_test_mode() - A special method that makes the 'persistent' space a test space, allowing all operations to be executed safely. Can and should be used for writing tests
+* The following methods only make sense for persistent space and not for modifiable space:
+** setup_environment() - Provides an implementation to check if the necessary components are present and creates them if they are not. Useful for setting up the cache.
+** setup_all() - An abstract method called by setup_environment(), intended to be implemented by subclasses.
+** check_ok() - Checks if the necessary components are present. Also used by setup_environment() and needs to be implemented because it is abstract.
+
+For modifiable storage:
+
+* get_modifiable_library(<optional_suffix>) - Gets or creates a library with the name of the test, along with an optional suffix, on the modifiable space. To be used in the setup() method of an ASV test. As ASV runs tests in several processes it is trongly recommended to pass as suxif unique id like process pid -  self.lib = get_modifiable_library(os.getpid())
+* get_arctic_client_modifiable() 
+* remove_all_modifiable_libraries() - Defined only for modifiable libraries. Safely removes all libraries on the modifyable private space of the test. Can be uset in setup_cache() method of ASV test
+* delete_modifiable_library(<optional_suffix>) - to be use in teartown() methods - self.lib.delete_modifiable_library(os.getpid())
+
+This design provides the foundation for creating concrete implementations for setting up different libraries and symbol setups for various needs.
+
+Some setups can be reusable in the future for ASV or other tests. In those cases, it makes sense to provide concrete solutions (implementations of the base class).
+
+However, some tests may have unique needs and thus reuse of any setup logic outside of the base framework for accessing shared persistent and modifiable storage space is not applicable. For these cases, a general-purpose, no-setup class is available -  GeneralUseCaseNoSetup. It provides only the framework for accessing storage spaces safely, no other additional logic
