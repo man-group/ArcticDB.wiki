@@ -53,6 +53,7 @@ sudo apt update
 sudo apt install python3.10
 sudo apt install python3.10-dev
 sudo apt install python3.10-venv
+# Or IvoDD finds it easier to to use [pyenv](https://github.com/pyenv/pyenv#installation) if you want to juggle multiple python versions
 
 #Just in cse there is another python on the system we will make link to proper one for us
 /usr/local/bin$ sudo ln -s /usr/bin/python3.10 /usr/local/bin/python
