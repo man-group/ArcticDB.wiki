@@ -70,7 +70,7 @@ The EnvConfigurationBase base class also provides the ability to build specializ
 
 ## Why Classes Instead of Functions?
 
-Let's take the GeneralSetupLibraryWithSymbols class as an example. Its purpose is to provide a configurable setup for tests that require a structure where we have one library and symbols with a specified number of rows.
+Let's take the SetupSingleLibrary class as an example. Its purpose is to provide a configurable setup for tests that require a structure where we have one library and symbols with a specified number of rows.
 
 To build such a structure on specific storage, we need data on how many symbols to create and how many rows they should have. We can easily pass that information, but then we need to return a certain structure containing all the necessary details, such as the library name, symbol names, and their properties (in our case, rows). In general, this could also include the number of versions, snapshots, metadata, etc. As you can see, there is plenty of information that might be needed in the current and future cases.
 
@@ -86,9 +86,9 @@ Yes, they require more effort and code, but they provide lots of flexibility and
 
 ## How to Integrate This into ASV?
 
-Here is an example with the GeneralSetupLibraryWithSymbols utility class that will provide clarity on how to use it and the motivation behind the design.
+Here is an example with the SetupSingleLibrary utility class that will provide clarity on how to use it and the motivation behind the design.
 
-`
+```python
 class AWSWideDataFrameTests:
 
     rounds = 1
@@ -100,7 +100,7 @@ class AWSWideDataFrameTests:
     timeout = 1200
 
 	
-    SETUP_CLASS = (GeneralSetupLibraryWithSymbols(storage=Storage.AMAZON, # Must define the type of the storage to be used
+    SETUP_CLASS = (SetupSingleLibrary(storage=Storage.AMAZON, # Must define the type of the storage to be used
                                                   # Define UNIQUE STRING for persistent libraries names 
                                                   # it will also be used for creating unique storage prefix for this test 
                                                   # for modifiable libraries
@@ -142,7 +142,7 @@ class AWSWideDataFrameTests:
     def setup(self, storage_info, num_rows, num_cols):
 	# Now after creating the process instance with the data from the
 	# setup process instance we can be sure that all is synchronized
-        self.storage = GeneralSetupLibraryWithSymbols.from_storage_info(storage_info)
+        self.storage = SetupSingleLibrary.from_storage_info(storage_info)
 		
 	# As the specialized class works on persistent storage we obtain
 	# the library where the environment is setup 
@@ -168,5 +168,5 @@ class AWSWideDataFrameTests:
         .....
 	# In similar fashion utility classes may override the library 
 	# names if the setup they create requires more libraries
-`
+```
 
