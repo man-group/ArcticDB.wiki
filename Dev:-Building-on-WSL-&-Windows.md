@@ -92,7 +92,8 @@ source ~/.bashrc
 nvm install 16
 # 3. Install azurite using npm
 npm install -g azurite
-
+# Optional: use this as your system installation - can be useful if you launch tests from an IDE and do not see the path modifications that nvm made
+# sudo ln -s $(which node) /usr/bin/node
 
 # Install x-11 libs, needed for clion UI
 sudo apt-get install libxi-dev libxtst6 libxrender1
