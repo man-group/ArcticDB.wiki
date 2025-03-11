@@ -5,7 +5,8 @@ ArcticDB is released onto [PyPi](https://pypi.org/project/arcticdb/) and [conda-
 
 ## 0. Check Internal Tests and Benchmark Results
 
-Check Man Group's internal tests against the release candidate and benchmark. See "ArcticDB - Support Process" internal wiki page.
+- Check Man Group's internal tests against the release candidate and benchmark. See "ArcticDB - Support Process" internal wiki page.
+- Check (Air Speed Velocity)[https://asv.arcticdb.io/] for any regressions.
 
 ## 1. Create a new tag
 
