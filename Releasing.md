@@ -4,7 +4,7 @@ This document details the release process for ArcticDB.
 ArcticDB is released onto [PyPi](https://pypi.org/project/arcticdb/) and [conda-forge](https://anaconda.org/conda-forge/arcticdb).
 
 # Automated Releases
-_Only publishes to PyPi. Conda releases are still manual. Refer to [manual conda release](#2-update-conda-forge-recipe)_
+_Only releases to PyPi and Github. Conda releases are still manual. Refer to [manual conda release](#2-update-conda-forge-recipe)_
 ## Release Flow
 1. **New Release Branch Creation:**
    - Triggered after a new release.
