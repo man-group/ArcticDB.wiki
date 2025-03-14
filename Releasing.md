@@ -3,6 +3,48 @@
 This document details the release process for ArcticDB. 
 ArcticDB is released onto [PyPi](https://pypi.org/project/arcticdb/) and [conda-forge](https://anaconda.org/conda-forge/arcticdb).
 
+# Automated Releases
+## Release Flow
+1. **New Release Branch Creation:**
+   - Triggered after a new release.
+   - Determines version bump based on PR labels.
+   - Creates a new release branch accordingly.
+2. **Release Candidate Updates:**
+   - Every push to a release branch triggers an RC version.
+   - RC versions are incremented sequentially.
+3. **Stable Release Deployment:**
+   - Scheduled workflow releases the current release branch as the latest stable version.
+   - Currently scheduled for `every Monday 00:00 UTC`. Check [the cron schedule](https://github.com/man-group/ArcticDB/blob/master/.github/workflows/automated_release.full_version_cron.yml#L5)
+
+## Workflows details
+
+### 1. **Creating a New Release Branch**
+**Workflow:** [automated_release.create_release_branch.yml](https://github.com/man-group/ArcticDB/actions/workflows/automated_release.create_release_branch.yml)
+
+- Runs upon a new release.
+- Calculates the version number based on labels (`patch`, `minor`, `major`) from pull requests since the latest release branch cutoff.
+- Creates a branch with that number.
+- Can be run manually.
+
+### 2. **Release Candidate Versioning**
+**Workflow:** [automated_release.rc_version.yml](https://github.com/man-group/ArcticDB/actions/workflows/automated_release.rc_version.yml)
+
+- Runs on every push to a release branch.
+- Calculates a new release candidate (RC) version with an incremental suffix (`rc0`, `rc1`, etc.).
+- Creates a release with that version (Runs [Tag and Release](https://github.com/man-group/ArcticDB/actions/workflows/tag.yml) Github Action)
+
+### 3. **Full Version Release**
+**Workflow:** [automated_release.full_version_cron.yml](https://github.com/man-group/ArcticDB/actions/workflows/automated_release.full_version_cron.yml)
+- Runs on a [scheduled basis](https://github.com/man-group/ArcticDB/blob/master/.github/workflows/automated_release.full_version_cron.yml#L5).
+- Creates a release from the current "release branch" with its name as the version number and labels it as the latest. (By using the [Tag and Release](https://github.com/man-group/ArcticDB/actions/workflows/tag.yml) Github Action.)
+- Can be run manually.
+
+## Notes
+- Check https://github.com/man-group/ArcticDB/pull/2174 for initial implementation and short demo
+
+***
+
+# Manual releases
 ## 0. Check Internal Tests and Benchmark Results
 
 - Check Man Group's internal tests against the release candidate. See "ArcticDB Support Process" internal wiki page.
