@@ -24,22 +24,23 @@ _Only publishes to PyPi. Conda releases are still manual. Refer to [manual conda
 
 - Runs upon a new release.
 - Calculates the version number based on labels (`patch`, `minor`, `major`) from pull requests since the latest release branch cutoff.
-- Creates a branch with that number.
-- Can be run manually.
+- Creates a branch with that number as name. (e.g. `5.3.2`). Branches with this pattern X.Y.Z are protected so they can't be created manually.
+- Workflow can be triggered manually.
 
 ### 2. **Release Candidate Versioning**
 **Workflow:** [automated_release.rc_version.yml](https://github.com/man-group/ArcticDB/actions/workflows/automated_release.rc_version.yml)
 
-- Runs on every push to a release branch.
+- Runs on every push to a release branch. (any branch in the form of `X.Y.Z`)
 - Calculates a new release candidate (RC) version with an incremental suffix (`rc0`, `rc1`, etc.).
 - Creates a release with that version (Runs [Tag and Release](https://github.com/man-group/ArcticDB/actions/workflows/tag.yml) Github Action)
 
 ### 3. **Full Version Release**
 **Workflow:** [automated_release.full_version_cron.yml](https://github.com/man-group/ArcticDB/actions/workflows/automated_release.full_version_cron.yml)
 - Runs on a [scheduled basis](https://github.com/man-group/ArcticDB/blob/master/.github/workflows/automated_release.full_version_cron.yml#L5).
-- Creates a release from the current "release branch" with its name as the version number and labels it as the latest. (By using the [Tag and Release](https://github.com/man-group/ArcticDB/actions/workflows/tag.yml) Github Action.)
-- Can be run manually.
+- Creates a release from the current "release branch"* with its name as the version number and labels it as the latest. (By using the [Tag and Release](https://github.com/man-group/ArcticDB/actions/workflows/tag.yml) Github Action.)
+- Workflow can be triggered manually.
 
+\* current "release branch" is calculated by taking the latest released Release Candidate `rc` and stripping the `rc` part
 ## Notes
 - Check https://github.com/man-group/ArcticDB/pull/2174 for initial implementation and short demo
 
