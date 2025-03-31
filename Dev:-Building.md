@@ -521,3 +521,107 @@ f = real_s3_sts_from_environment_variables(
 )
 real_s3_sts_resources_ready(f)
 ``` 
+
+## Building with clang
+This was tested only on linux.
+
+1. Install clang. There are two options.
+1.1 Use your package manager to install 
+```bash
+sudo apt-get install clang
+# Optional install LLVM's debugger and clang-tidy
+sudo apt-get install lldb clang-tidy
+```
+1.2. Build clang yourself. I've been using LLVM 19.1.7.
+```bash
+git clone git@github.com:llvm/llvm-project.git
+cd llvm-project
+git checkout llvmorg-19.1.7
+mkdir build
+cd build
+
+cmake -G Ninja ../llvm \ # I prefer ninja but you can use any other build system
+	-DCMAKE_BUILD_TYPE=Release \
+	-DCMAKE_CXX_COMPILER=clang++ \ # Remove if you don't have clang installed and it'll use your default compiler
+	-DCMAKE_C_COMPILER=clang \ # Remove if you don't have clang installed and it'll use your default compiler
+	-DCMAKE_CXX_FLAGS="-O3 -march=native -fomit-frame-pointer" \ # These flags are optional, they can make the compiler slightly faster but are not supposed to affect the output code in any way. You can omit them if needed.
+	-DCMAKE_INSTALL_PREFIX="/usr/local" \ # This is were the install command will place the binaries after the project is built
+	-DLLVM_ENABLE_LTO=Full \ # This is optional. It turns on link time optimizations and in general can make the compiler itself slightly faster (it won't affect the output code in any way). Note however that this will make linking incredibly slow and linking will also require huge amount of RAM. This also requires a linker which supports LTO.
+	-DLLVM_ENABLE_PROJECTS="clang;clang-tools-extra;compiler-rt;lld;lldb" \ # Omit things you don't need.
+	-DLLVM_INCLUDE_BENCHMARKS=OFF \
+	-DLLVM_INCLUDE_EXAMPLES=OFF \
+	-DLLVM_ENABLE_LLD=ON \ # This will work only if you have LLD installed. Remove/set to OFF if you are building with old GCC and you don't have LLD installed
+	-DLLVM_INCLUDE_TESTS=OFF
+
+# If using LTO you should limit the workers
+# ninja -j 5
+
+# If LTO is disabled you can use the default worker number
+ninja
+
+# Install the binaries
+ninja install
+```
+(Optional step)
+If you aim to get the best build times it's recommended to use the version you just build again and do a second build with it.
+
+2. Some useful presets. I've put mine a `CMakeUserPresets.json` and excluded that from the git history.
+```json
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "clang-common",
+      "inherits": ["common_vcpkg"],
+      "generator": "Ninja",
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "clang",
+        "CMAKE_CXX_COMPILER": "clang++",
+	"CMAKE_LINKER_TYPE": "LLD",
+        "ARCTICDB_USE_PCH": "ON",
+        "CMAKE_C_COMPILER_LAUNCHER": "sccache",
+        "CMAKE_CXX_COMPILER_LAUNCHER": "sccache"
+      },
+      "environment": {"cmakepreset_expected_host_system": "Linux"}
+    },
+    {
+      "name": "clang-debug",
+      "inherits": ["clang-common"],
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_CXX_FLAGS": "-g3 -O0 -glldb -DBOOST_DATE_TIME_POSIX_TIME_STD_CONFIG" # Omit the -glldb flag if you don't intend using LLDB
+      }
+    },
+    {
+      "name": "clang-profile",
+      "inherits": ["clang-common"],
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "CMAKE_CXX_FLAGS": "-O2 -g"
+      }
+    },
+    {
+      "name": "clang-release",
+      "inherits": ["clang-common"],
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "clang-debug",
+      "configurePreset": "clang-debug",
+      "jobs": 0
+    },
+    {
+      "name": "clang-release",
+      "configurePreset": "clang-release",
+      "jobs": 0
+    }
+  ]
+}
+```
+3. (Optional) Make CLion use LLDB and clang-tidy
+3.1. Unfortunately CLion can use only the bundled LLDB but it's still faster than GDB. `File->Settings->Build,Execution,Deployment->Toolchains->Debugger`
+3.2. You can configure Clion to use your custom build of clang tidy `File->Settings->Languages & Frameworks->C++->Clang-Tidy` set path to be `/usr/local/bin/clang-tidy`
