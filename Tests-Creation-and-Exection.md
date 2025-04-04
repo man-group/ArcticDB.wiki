@@ -17,4 +17,14 @@ With those enhancements we have fine control over unatended execution (GitHub) a
 - real aws s3
 - real gcpxml
 
+There are 2 other new marks which would help over time reducing the need of havins so many different fixtures. As we have 10 types now of storages there are so many possibilities to combine them along with parameters. What are the marks:
+
+- skip_fixture_params - accepts a list of fixture params that will be skipped - helps defining smaller set of storage types that fixture will generated
+- only_fixture_params - accepts a list of fixture params, and only those will be generated for this test
+
+There are 2 more marks:
+- authentication - all storages require authentication, and authentication cannot be simulated thus having ability to select only those hight prio tests is important
+- bug_ids - allows specifying bug ids list the tests is based on or depends. It has no effect on test, but only creates a link for traceability with external issue database. That helps preserving history and knowledge and over time will be very helphul 
+
+NOTE: all marks that we declare should be also listed in toml file as otherwise pytest will list warning. Therefore if new marks are needed, please add them there
 
