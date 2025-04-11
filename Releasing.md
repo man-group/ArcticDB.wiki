@@ -7,11 +7,11 @@ ArcticDB is released onto [PyPi](https://pypi.org/project/arcticdb/) and [conda-
 _Only releases to PyPi and Github. Conda releases are still manual. Refer to [manual conda release](#2-update-conda-forge-recipe)_
 ## Release Flow
 1. **New Release Branch Creation:**
-   - Triggered after a new release.
+   - Triggered with a new release.
    - Determines version bump based on PR labels.
    - Creates a new release branch accordingly.
 2. **Release Candidate Updates:**
-   - Every push to a release branch triggers an RC version.
+   - Every push to a release branch triggers an RC version release -- currently these have the `+man` suffix and are only released on Github and Man (not pypi).
    - RC versions are incremented sequentially.
 3. **Stable Release Deployment:**
    - Scheduled workflow releases the current release branch as the latest stable version.
@@ -22,17 +22,17 @@ _Only releases to PyPi and Github. Conda releases are still manual. Refer to [ma
 ### 1. **Creating a New Release Branch**
 **Workflow:** [automated_release.create_release_branch.yml](https://github.com/man-group/ArcticDB/actions/workflows/automated_release.create_release_branch.yml)
 
-- Runs upon a new release.
+- Runs when doing a new full release. (Same schedule as full release: [schedule](https://github.com/man-group/ArcticDB/blob/master/.github/workflows/automated_release.full_version_cron.yml#L5).)
 - Calculates the version number based on labels (`patch`, `minor`, `major`) from pull requests since the latest release branch cutoff.
 - Creates a branch with that number as name. (e.g. `5.3.2`). Branches with this pattern X.Y.Z are protected so they can't be created manually.
-- Releases new branch as `X.Y.Zrc0` (Runs [Tag and Release](https://github.com/man-group/ArcticDB/actions/workflows/tag.yml) Github Action)
+- Releases new branch as `X.Y.Z+man0` (Runs [Tag and Release](https://github.com/man-group/ArcticDB/actions/workflows/tag.yml) Github Action)
 - Workflow can be triggered manually.
 
 ### 2. **Release Candidate Versioning**
 **Workflow:** [automated_release.rc_version.yml](https://github.com/man-group/ArcticDB/actions/workflows/automated_release.rc_version.yml)
 
 - Runs on every push to a release branch. (any branch in the form of `X.Y.Z`)
-- Calculates a new release candidate (RC) version with an incremental suffix (`rc1`, `rc2`, etc.).
+- Calculates a new release candidate (RC) version with an incremental suffix (`+man1`, `+man2`, etc.).
 - Creates a release with that version (Runs [Tag and Release](https://github.com/man-group/ArcticDB/actions/workflows/tag.yml) Github Action)
 
 ### 3. **Full Version Release**
@@ -41,7 +41,7 @@ _Only releases to PyPi and Github. Conda releases are still manual. Refer to [ma
 - Creates a release from the current "release branch"* with its name as the version number and labels it as the latest. (By using the [Tag and Release](https://github.com/man-group/ArcticDB/actions/workflows/tag.yml) Github Action.)
 - Workflow can be triggered manually.
 
-\* current "release branch" is calculated by taking the latest released Release Candidate `rc` and stripping the `rc` part
+\* current "release branch" is calculated by taking the latest released Release Candidate `+man` and stripping the `+man` part
 ## Notes
 - Check https://github.com/man-group/ArcticDB/pull/2174 for initial implementation and short demo
 
