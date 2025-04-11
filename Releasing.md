@@ -11,7 +11,7 @@ _Only releases to PyPi and Github. Conda releases are still manual. Refer to [ma
    - Determines version bump based on PR labels.
    - Creates a new release branch accordingly.
 2. **Release Candidate Updates:**
-   - Every push to a release branch triggers an RC version release -- currently these have the `+man` suffix and are only released on Github and Man (not pypi).
+   - Every push to a release branch triggers an RC version release -- currently these have the `+man` suffix and should only be released on Github and Man (not pypi).
    - RC versions are incremented sequentially.
 3. **Stable Release Deployment:**
    - Scheduled workflow releases the current release branch as the latest stable version.
