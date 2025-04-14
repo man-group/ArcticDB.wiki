@@ -63,7 +63,7 @@ Click `Run Workflow` on the right hand side.
 > **Release candidate, full release, or hotfix?**
 >
 > If preparing a release for a new _major_ or _minor_ version ([SemVer versioning](http://semver.org)),
-create a pre-release version (X.Y.ZrcN).
+create a pre-release version (X.Y.Z+manN).
 >
 > If preparing a release for a new _patch_ version, create a full release (X.Y.Z).
 >
@@ -73,12 +73,12 @@ and no issues have been found, promote the release candidate to a full release (
 > Run `ArcticDB/docs/mkdocs/docs/technical/release_checks.py` against a release candidate before promoting it to a full release.
 
 If creating a new release off master:
-1. Type in the new version number eg `1.6.0` or `1.6.0rc0`.
+1. Type in the new version number eg `1.6.0` or `1.6.0+man0`.
 2. Click `Run workflow`.
 
 If promoting a pre-release:
 1. Type in the new version number eg `1.6.0`
-2. Select the workflow off the source tag (e.g. `1.6.0rc0`)
+2. Select the workflow off the source tag (e.g. `1.6.0+man0`)
 3. Click `Run workflow`
 
 If creating a patch release:
@@ -220,14 +220,3 @@ To mark an ArcticDB package as broken:
 3. Wait for someone from the Core team to merge the PR.
 
 Files marked as broken can be [unmarked](https://github.com/conda-forge/admin-requests/blob/8e96f704c21ac6f1e45147ca395f9ecc8c65f310/examples/example-not-broken.yml#L2) afterward.
-
-# Hotfix Process
-
-If hotfixing an existing release (or pre-release) then branch off the previously-released tag, apply the necessary changes
-(cherry-picking from master if commits are on master), and run the "Tag and Release" job.
-
-1. Type in the new version number eg `1.6.1` (or `1.6.0rc2` as an example of a pre-release version)
-2. Select the workflow off the source tag (e.g. `1.6.0` or `1.6.0rc1`)
-3. Click `Run workflow`.
-
-Then follow the steps in the main part of this document for 2 downwards as usual.
