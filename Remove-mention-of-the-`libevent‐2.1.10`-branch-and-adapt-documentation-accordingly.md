@@ -104,13 +104,10 @@ You can push commits to this PR or alternatively create a new PR to release a ve
 > Commits to the repository release new versions to conda-forge. Instead, changes **must** be made
 via personal forks or via the PR created by the [`regro-cf-autotick-bot`](https://github.com/regro-cf-autotick-bot) as mentioned above.
 >
-> If publishing a normal release, you **must** create two pull-requests due to some users' constraints
-> (see the description of the introduction of the `libevent-2.1.10` branch in
-> [this PR](https://github.com/conda-forge/arcticdb-feedstock/pull/64) for more context):
->  - one pull request which branches from `main` and merge the created PR into the `main` branch.
->  - one pull request which branches from `libevent-2.1.10` and merge the created PR into the `libevent-2.1.10` branch.
->
+> If publishing a normal release, you **must** branch from `main` and merge the created PR into the `main` branch.
 > If publishing a release-candidate, you **must** branch from `rc` and merge the created PR into the `rc` branch.
+>
+> Branches for previous minor versions are also present for previous versions adaptations (e.g. `5.1.x`, `5.2.x`).
 
 Do the following for each PR:
 1. [Fork `arcticdb-feedstock`](https://github.com/conda-forge/arcticdb-feedstock/fork) (Untick the option to just copy `main`.)
@@ -129,9 +126,7 @@ to update the following pieces of information:
    This can be done by posting a comment on the PR with the following content `@conda-forge-admin, please rerender`
 
 Example pull-requests:
- - for normal release:
-     - [the PR used to publish `4.0.0` which targets `main`](https://github.com/conda-forge/arcticdb-feedstock/pull/67)
-     - [the PR used to publish `4.0.0` which targets `libevent-2.1.10`](https://github.com/conda-forge/arcticdb-feedstock/pull/68)
+ - for normal release: [the PR used to publish `4.0.0` which targets `main`](https://github.com/conda-forge/arcticdb-feedstock/pull/67)
  - for a release candidate: [the PR used to publish `3.0.0rc1` with targets `rc`](https://github.com/conda-forge/arcticdb-feedstock/pull/55)
 
 ## 3. Release to PyPi
