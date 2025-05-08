@@ -1,0 +1,21 @@
+The main goal of the installation tests is to make sure arcticdb released versions can be always installed and used by users from official reprositories - PyPi and Conda on all operating systems and all supported python versions. 
+
+To achieve that the tests have their own dedicated folder 'instalation_tests' and does not reuse anything from arcticdb projects. The tests define own set of fixtures and are written in such a way that the may have conditions for different versions of arcticdb as well as some tests might not be supported for older versions.
+
+Note, that all tests written for installation tests must not use anything from python/tests folder except for marks.py. This is needed so that we avoid complex compilation problems and keep installation tests as close to users as possible without any additional abstractions
+
+The execution of tests can be done manually using this workflow: https://github.com/man-group/ArcticDB/actions/workflows/installation_tests.yml
+
+There you can select:
+ - arcticdb version (default latest)
+ - Python version
+ - OS type
+ - if it runs on lmdb - default yes
+ - if should run on S3 also - default no
+
+The execution workflow will install from PyPi or Conda necessary packages as per user selection and will do the execution.
+
+The tests also run on scheduled basis over night iterrating each hour on one arcticdb version starting from oldest to newest
+
+
+
