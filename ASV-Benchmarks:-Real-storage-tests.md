@@ -192,7 +192,22 @@ class AWS30kColsWideDFLargeAppendTests(AWSLargeAppendTests):
 
 Note that above class inherits the logic from parent benchmark class AWSLargeAppendTests and here only binds the logic with current test parameters and not using parent test ones.
 
-## Test
+## Developing a New Benchmark Test Case (Its Test Phase)
+
+When we are developing benchmark tests that utilize only modifyable librararies which are private to the test, we do not need to worry about anything. But as soon as our tests case needs to work with persistent library we have to be more careful, as our libraries are not going to be deleted over time unless we do that explicitly outside of a test, and also we have to be careful not to touch other libraries on the persistant storage for other tests.
+
+One simple feature that can help us during that phase is the "Test Mode" of TestLibraryManager class. It is activated for the instance of the class when we invoke set_test_mode() method. Thus what you need to do when starting development of a new test or making changes to existing is simply to put this at the end of library_manager declaration like this:
+
+```python
+class MyTests(AsvBase):
+   ...
+   library_manager = TestLibraryManager(storage=Storage.AMAZON, name_benchmark="APPEND_LARGE_WIDE").set_test_mode()
+   ...
+```
+
+Now the test will create libraries not on the production persistent storage space but on the test persistent storage space.
+
+When finishing development just remove the method call. (Even if stays the test will run without a problem, just from time to time test persistent storage might be wiped out by anyone, but that is ok since the library will be recreated again)
 
 ## How To Delete Persistent Libraries? (Or How to Make Change On Existing Tests)
 
