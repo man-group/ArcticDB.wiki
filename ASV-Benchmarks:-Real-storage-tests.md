@@ -67,4 +67,30 @@ lm.remove_all_persistent_libs_for_this_test()
 # Should not be used in tests/benchmarks
 ```
 
-Note, that each ASV test runs in a separate process on same machine. Therefore the modifyable libraries for each process of the same test/benchmark will be different, in their own space. Thus you do not need to worry when creating libraries in ASV test. That is handled automatically by above methods
+Note, that each ASV test for a single benchmark runs in a separate process on same machine. Therefore the modifyable libraries for each process of the same test/benchmark will be different, in their own space. Thus you do not need to worry when creating libraries in ASV test. That is handled automatically by above methods
+
+# LibraryPopulationPolicy class and populate_library and populate_library_if_missing functions
+
+In order to do most of benchamark tests, first the structure of libraries and symbols need to be prepared. To help preparation class LibraryPopulationPolicy along with populate_library and populate_library_if_missing can be used. Note, that usage of those utilities is not bound to ASV, thus it is possible those to be reused outside ASV benchmark tests also.
+
+Generally there are 3 different types of structures that those utilities will help you create:
+- A single library with several symbols each having same or different number of rows and fixed columns
+```python
+logger = get_console_logger()
+lm = TestLibraryManager(Storage.AMAZON, "FINALIZE")
+# This configures generation of 2 symbols with 10 and 20 rows. The number of rows can later be used to get symbol name.
+# Note that this defined that all symbols will have fixed number of columns = 5
+lpp = LibraryPopulationPolicy(logger).set_parameters([10,20], 5)
+populate_library(lm, lpp, LibraryType.PERSISTENT)
+lib = lm.get_library(LibraryType.PERSISTENT)
+```
+- A single library with several symbols each having same or different number of columns and fixed rows
+```python
+# Using above example replace the definition with:
+lpp = LibraryPopulationPolicy(some_logger).set_parameters(3, [10,20]) 
+# This configures generation of 2 symbols with 10 and 20 columns. The number columns can later be used to get symbol name.
+# Note that this defined that all symbols will have fixed number of rows = 3
+```
+- Populating a library with many identical symbols
+
+
