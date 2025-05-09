@@ -5,9 +5,9 @@ First important mark is the 'storage' mark. Its is introduced to help select onl
 As the tests belonging to that group/category can be executed agains variety of storage types, not only real storages but also simulated and local storages, several new environment variables have been introduced to limit the options of execution when needed:
 
 ```
-    LOCAL_STORAGE_TESTS_ENABLED=(0|1) default is 1 if missing
-    STORAGE_AWS_S3=(0|1) default is 1 if missing
-    STORAGE_GCP=(0|1) not enabled by default
+    ARCTICDB_LOCAL_STORAGE_TESTS_ENABLED=(0|1) default is 1 if missing
+    ARCTICDB_STORAGE_AWS_S3=(0|1) default is 1 if missing
+    ARCTICDB_STORAGE_GCP=(0|1) not enabled by default
 ```
 
 NOTE: currently all local and simulated s3, gcp etc storages, as well as mongo are in the LOCAL_STORAGE_TESTS_ENABLED category. This is done on purpose for backwards compatibility. All other default values are also considered for backwards compatibility
