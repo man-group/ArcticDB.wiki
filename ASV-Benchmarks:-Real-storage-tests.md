@@ -73,6 +73,9 @@ Note, that each ASV test for a single benchmark runs in a separate process on sa
 
 In order to do most of benchamark tests, first the structure of libraries and symbols need to be prepared. To help preparation class LibraryPopulationPolicy along with populate_library and populate_library_if_missing can be used. Note, that usage of those utilities is not bound to ASV, thus it is possible those to be reused outside ASV benchmark tests also.
 
+Note that LibraryPopulationPolicy uses by default VariableSizeDataframe class to generate dataframes. If you need specific dataframe type, consider 
+implementing one inheriting DataFrameGenerator base class
+
 Generally there are 3 different types of structures that those utilities will help you create:
 - A single library with several symbols each having same or different number of rows and fixed columns
 ```python
@@ -101,6 +104,8 @@ lpp = LibraryPopulationPolicy(some_logger).set_parameters(3, [10,20])
 # Writing ASV Benchmark Tests
 
 ASV benchmark tests that would use real storage libraries and utilities described here should create the benchmark class inhering from AsvBase class, like this example:
+
+Note, that library manager is created as class variable, but also this class variable is exposed via get_library_manager() method. That is on purpose and the tests should use the method rather than the constant variable of the class. 
 
 ```python
 class AWSReadWrite(AsvBase):
@@ -152,3 +157,37 @@ class AWSReadWrite(AsvBase):
         # We could clear the modifiable libraries we used
         self.get_library_manager().clear_all_modifiable_libs_from_this_process()
 ```
+
+You can inherit a test in order to reuse its logic but supplied with different set of parameters. In that case you must once again re-implement get_library_manager() and setup_cache() methods, and if needed you might need to reipmplement also other methods if they directly access class variables. This is due to how ASV works. It gets parameters not from methods but from class variables. Additionally if you do not implement setup_cache in the child class you will not have a setup_cache method for your class. ASV will not execute it although is inherited for your class.
+
+Considering all those notes in order to construct logic that can be safely inherited caonsider transfering all setup_cash method logic in helper method and in setup_cache simply invoke the method with current benchmark parameters like in this example:
+
+```python
+class AWS30kColsWideDFLargeAppendTests(AWSLargeAppendTests):
+    rounds = 1
+    number = 3 # invokes 3 times the test runs between each setup-teardown 
+    repeat = 1 # defines the number of times the measurements will invoke setup-teardown
+    min_run_count = 1
+    warmup_time = 0
+
+    timeout = 1200
+
+    params = [2_500, 5_000] #[100, 150] for test purposes
+    param_names = ["num_rows"]
+
+    library_manager = TestLibraryManager(storage=Storage.AMAZON, name_benchmark="APPEND_LARGE_WIDE")
+
+    number_columns = 3_000
+
+    def get_library_manager(self) -> TestLibraryManager:
+        return AWS30kColsWideDFLargeAppendTests.library_manager
+
+    def setup_cache(self):
+        return self.initialize_cache(AWS30kColsWideDFLargeAppendTests.warmup_time,
+                                     AWS30kColsWideDFLargeAppendTests.params,
+                                     AWS30kColsWideDFLargeAppendTests.number_columns,
+                                     AWS30kColsWideDFLargeAppendTests.number)   
+   .......
+```
+
+Note that above class inherits the logic from parent benchmark class AWSLargeAppendTests and here only binds the logic with current test parameters and not using parent test ones.
