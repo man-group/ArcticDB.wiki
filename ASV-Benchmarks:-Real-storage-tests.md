@@ -13,4 +13,48 @@ Another important characteristic of this class is that it provides a way to resu
 
 The class provides minimal set of needed methods to achieve any user scenario for any of those storages. It does not implement all methods that Arctic class does have thus when needed can be exteneded. Here are practical examples of this class usage.
 
+```python
+# Creation of several persistent libraries 
+lm = TestLibraryManager(Storage.AMAZON, "FINALIZE")
+for name in ["first", "second", "third"]:
+    lib = lm.get_library(LibraryType.PERSISTENT, name)
+    assert lm.has_library(LibraryType.PERSISTENT, name) 
+# 'name' is the optional suffix of the actual library name that will be created:
+#    <somthing>_FINALIZE_name
+# where something may be different so your test must not rely on trying to reconstruct 
+# the actual name, there is another method to get full name:
+lib_name = lm.get_library_name(LibraryType.PERSISTENT, 'my_suffix')
+# NOTE: as seen the suffix is not mandatory if you plan to have one library for your test
+
+
+# Use of modifiable libraries
+lm = TestLibraryManager(Storage.AMAZON, "FINALIZE")
+lm.clear_all_benchmark_libs() # Use this to clear all previous not cleaned libs
+# clears only modifiable libraries will not clear any persistent library
+# will clear all libraries for this test/benchmark from any processes
+# therefore useful to be added in setup_cache() method as precondition
+for name in ["first", "second", "third"]:
+    lib = lm.get_library(LibraryType.MODIFIABLE, name)
+    assert lm.has_library(LibraryType.MODIFIABLE, name)
+lm.clear_all_modifiable_libs_from_this_process() # will clear all created in the loop libraries
+# differs from other clear method that it clears only the libs created from current process
+# therefore it is useful in teardown() method
+
+# From time to time the storage should be cleaned as it may still have traces of libraries
+# not cleaned due to malfunctions etc. In that case the machine private space in shared
+# storages can be cleaned with:
+lm = TestLibraryManager(Storage.AMAZON, "FINALIZE")
+lm.remove_all_modifiable_libs_for_machine()
+# Not that this can be automated process iterating through all tests 
+# especially for github
+
+# HOW TO CLEAR PERSISTENT LIBRARIES
+# there are cases when you want to delete persistent libraries for a test/benchmark
+# in order for them to be recreated due to a change in parameters that trigger different symbol
+# structure in this case and ONLY IN THIS CASE use:
+lm = TestLibraryManager(Storage.AMAZON, "FINALIZE")
+lm.remove_all_persistent_libs_for_this_test()
+# That process is intended to be manual, attended one and never automated!
+# Should not be used in tests/benchmarks
+```
 
