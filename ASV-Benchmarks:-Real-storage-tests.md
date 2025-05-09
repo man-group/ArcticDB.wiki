@@ -14,6 +14,15 @@ Another important characteristic of this class is that it provides a way to resu
 The class provides minimal set of needed methods to achieve any user scenario for any of those storages. It does not implement all methods that Arctic class does have thus when needed can be exteneded. Here are practical examples of this class usage.
 
 ```python
+# Following code will create one persistent library 
+lm = TestLibraryManager(Storage.AMAZON, "FINALIZE") # Defined the type of storage and a name for the library
+# NOTE: The 'FINALIZE' string will be part of the name not the whole name, but this string should be unique
+# NOTE 2: The name of library MUST NOT be a substring of another library name.
+#   In other words do not plan to have 'FINALIZE' and 'FINALIZE_MORE' tests. 
+#   Should be 'FINALIZE_BASIC' and 'FINALIZE_MORE'
+lib = lm.get_library(LibraryType.PERSISTENT) # create one persistent library if does not exist
+assert lm.has_library(LibraryType.PERSISTENT) # yes we have this library created
+
 # Creation of several persistent libraries 
 lm = TestLibraryManager(Storage.AMAZON, "FINALIZE")
 for name in ["first", "second", "third"]:
@@ -58,3 +67,4 @@ lm.remove_all_persistent_libs_for_this_test()
 # Should not be used in tests/benchmarks
 ```
 
+Note, that each ASV test runs in a separate process on same machine. Therefore the modifyable libraries for each process of the same test/benchmark will be different, in their own space. Thus you do not need to worry when creating libraries in ASV test. That is handled automatically by above methods
