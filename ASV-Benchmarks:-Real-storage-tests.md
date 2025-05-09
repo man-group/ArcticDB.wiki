@@ -83,6 +83,10 @@ lm = TestLibraryManager(Storage.AMAZON, "FINALIZE")
 lpp = LibraryPopulationPolicy(logger).set_parameters([10,20], 5)
 populate_library(lm, lpp, LibraryType.PERSISTENT)
 lib = lm.get_library(LibraryType.PERSISTENT)
+symbol =  lpp.get_symbol_name(10) # to access the symbol we need its name
+data = lib.read(symbol).data
+symbol =  lpp.get_symbol_name(20) # to access the symbol we need its name
+data = lib.read(symbol).data
 ```
 - A single library with several symbols each having same or different number of columns and fixed rows
 ```python
@@ -94,3 +98,57 @@ lpp = LibraryPopulationPolicy(some_logger).set_parameters(3, [10,20])
 - Populating a library with many identical symbols
 
 
+# Writing ASV Benchmark Tests
+
+ASV benchmark tests that would use real storage libraries and utilities described here should create the benchmark class inhering from AsvBase class, like this example:
+
+```python
+class AWSReadWrite(AsvBase):
+    """
+    This class is for general read write tests 
+
+    Uses 1 persistent library for read tests
+    Uses 1 modifiable library for write tests
+    """
+
+    rounds = 1
+    number = 3 # invokes 3 times the test runs between each setup-teardown 
+    repeat = 1 # defines the number of times the measurements will invoke setup-teardown
+    min_run_count = 1
+    warmup_time = 0
+
+    timeout = 1200
+
+    param_names = ["num_rows"]
+    params = [1_000_000, 2_000_000]
+
+    library_manager = TestLibraryManager(storage=Storage.AMAZON, name_benchmark="READ_WRITE")
+
+    def get_logger(self) -> Logger:
+        return get_console_logger(self)
+
+    def get_library_manager(self) -> TestLibraryManager:
+        return AWSReadWrite.library_manager
+    
+    def get_population_policy(self) -> LibraryPopulationPolicy:
+        lpp = LibraryPopulationPolicy(self.get_logger(), AllColumnTypesGenerator()).set_parameters(AWSReadWrite.params)
+        return lpp
+
+    def setup_cache(self):
+        '''
+        In setup_cache we only populate the persistent libraries if they are missing.
+        '''
+        manager = self.get_library_manager()
+        policy = self.get_population_policy()
+        populate_library_if_missing(manager, policy, LibraryType.PERSISTENT)
+        manager.log_info() # Logs info about ArcticURI - do always use last
+
+    def setup(self, num_rows):
+        self.population_policy = self.get_population_policy()
+        self.symbol = self.population_policy.get_symbol_name(num_rows)
+        ...........
+
+    def teardown(self, num_rows):
+        # We could clear the modifiable libraries we used
+        self.get_library_manager().clear_all_modifiable_libs_from_this_process()
+```
