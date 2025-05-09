@@ -191,3 +191,18 @@ class AWS30kColsWideDFLargeAppendTests(AWSLargeAppendTests):
 ```
 
 Note that above class inherits the logic from parent benchmark class AWSLargeAppendTests and here only binds the logic with current test parameters and not using parent test ones.
+
+## Test
+
+## How To Delete Persistent Libraries? (Or How to Make Change On Existing Tests)
+
+Your tests that utilize peristent libraries would not need to delete them, but only check if they exist in order to run tests. And since such a test will create the structure once and then check only if it exists based on checking if libraries exist you will have problem if you just modify the parameters of the test and expect all to be ok. In fact if you run such test it might run OK, but will produce wrong results as it executes on old structure of libraries. Therefore that is not the procedure to make changes to already existing tests
+
+When you need to change parameters for certain test you might need to remove previous persistent libraries for that benchmark test which had been created with different structure. In that case you can use following lines, replacing the first one woth your actual benchmark definition of the TestLibraryManager:
+
+```python
+lm = TestLibraryManager(Storage.AMAZON, "FINALIZE")
+lm.remove_all_persistent_libs_for_this_test()
+```
+
+That executed from any machine will remove the persisten library for the benchmark
