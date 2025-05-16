@@ -1,6 +1,8 @@
-We don't claim to support GCP fully yet, but here's a snippet to test against it.
+We support GCP access using their S3-compatible API.
 
-To do this yourself, create a GCP storage bucket and replace `bucket` with it.
+We currently only support authentication using HMAC keys.
+
+To try this yourself, create a GCP storage bucket and replace `bucket` with it.
 
 Create a service user with HMAC credentials. Use those HMAC credentials as secret and key below.
 
