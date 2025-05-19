@@ -18,12 +18,19 @@ The execution workflow will install from PyPi or Conda necessary packages as per
 The tests also run on scheduled basis over night iterrating each hour on one arcticdb version starting from oldest to newest
 
 
-# Changes in Installation Workflow for new Releases
+## Changes in Installation Workflow for New Releases
 
 The installation workflow requires small changes in order to add support for new releases. To do:
 
-If minor or major version is added, then following steps should be done for the _previous version_:
+If minor or major version is added, then following steps should be done for the _**previous version**_:
 1. open https://github.com/man-group/ArcticDB/blob/master/.github/workflows/installation_tests.yml workflow
 2. add new hour for new version to [schedule](https://github.com/man-group/ArcticDB/blob/67d2bbe530f96a0aa5412f479e123da480ba2d99/.github/workflows/installation_tests.yml#L6)
 3. add new version as option to: [workflow_dispatch-inputs-arcticdb_version](https://github.com/man-group/ArcticDB/blob/67d2bbe530f96a0aa5412f479e123da480ba2d99/.github/workflows/installation_tests.yml#L16)
 4. connect the new scheduled hour with the setup at step [When On Schedule - Override the arcticdb version based on hour of execution](https://github.com/man-group/ArcticDB/blob/67d2bbe530f96a0aa5412f479e123da480ba2d99/.github/workflows/installation_tests.yml#L90)
+
+## Adding New Python Version To Be Supported
+
+In event a new Python version is added to be supported:
+1. open https://github.com/man-group/ArcticDB/blob/master/.github/workflows/installation_tests.yml workflow
+2. add new option in the matrix strategy for the new python version at [include section](https://github.com/man-group/ArcticDB/blob/67d2bbe530f96a0aa5412f479e123da480ba2d99/.github/workflows/installation_tests.yml#L52)
+3. Make sure to add to unsuported combinations array at  [UNSUPPORTED_COMBINATIONS variable](https://github.com/man-group/ArcticDB/blob/67d2bbe530f96a0aa5412f479e123da480ba2d99/.github/workflows/installation_tests.yml#L112)
