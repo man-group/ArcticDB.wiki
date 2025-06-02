@@ -468,6 +468,34 @@ pip install -r .\python\arcticdb.egg_info\requires.txt
 python.exe setup.py protoc --build-lib python
 ```
 
+## Setup Windows Builds with Ninja + VS Build Tools
+
+This is the minimalistic approach to setup ability to do builds only on Windows:
+PREREQUISITE: You have setup python and all installed all dependencies
+
+1. Install also:
+   - chocolatery - https://chocolatey.org/install (individual usage)
+   - cmake - https://cmake.org/download/ - latest 3.X version
+   - setup vcpkg - https://learn.microsoft.com/en-us/vcpkg/get_started/get-started?pivots=shell-powershell
+
+2. Use choco lines from build_steps.yml workflow
+```
+choco install -y -f visualstudio2022buildtools --version=117.11.4 --params "--add Microsoft.VisualStudio.Component.VC.Tools.x86.x64 --installChannelUri https://aka.ms/vs/17/release/390666095_1317821361/channel"
+choco install -y ninja
+```
+
+3. Create bat file like this:
+```
+set VCPKG_ROOT=<path_to_vcpkg>
+set CMAKE_ROOT=C:\Program Files\CMake\
+set PATH=%PATH%;C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliary\Build\;%CMAKE_ROOT%\bin\;C:\ProgramData\chocolatey\bin;%VCPKG_ROOT%
+set ARCTIC_CMAKE_PRESET=windows-cl-release
+set CMAKE_MAKE_PROGRAM=%CMAKE_ROOT%\bin\cmake.exe
+set ARCTICDB_VCPKG_INSTALLED_DIR=%VCPKG_ROOT%
+vcvarsall.bat x64
+```
+
+
 ## Setup VS 2022 project
 
 The most straightforward way to setup VS 2022 build is to use the `windows-vs-2022` preset.
