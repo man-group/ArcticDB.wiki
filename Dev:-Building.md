@@ -287,6 +287,7 @@ python setup.py bdist_wheel
 ## Windows Setup
 
 ### git Setup
+* Enable [developer settings](https://stackoverflow.com/questions/5917249/git-symbolic-links-in-windows/59761201#59761201)
 * Install msysgit with symlink support (Need to manually check the box)
 * Run `git config --global core.symlinks true` to enable global symlink support
 * Always run git command with admin permission as `mklink` requires it
@@ -379,7 +380,7 @@ cd .\cpp\third_party\lmdbcxx\ & .\symlink_srcs.ps1
 # Remove `dataclasses` from `setup.cfg`
 pip install wheel
 python.exe setup.py egg_info
-# Remove `[Testing]` line from .\python\arcticdb.egg-info\requires.txt
+# Remove `[Testing]` line and other such lines including `[]` from .\python\arcticdb.egg-info\requires.txt
 pip install -r .\python\arcticdb.egg-info\requires.txt
 
 # Generate the Python protobuf files
@@ -400,10 +401,10 @@ In `cpp/CMakeLists.txt`, add the lines:
 set(Python_EXECUTABLE "C:/Users/<username>/AppData/Local/Programs/Python/Python310/python.exe")
 ```
 
-immediately after the `cmake_minimum_required` line. Also in CMakePresets.json, update the relevant `buildPresets` array element:
+immediately after the `cmake_minimum_required` line. You should use the `CMakeUserPresets.json` mentioned above where you should set the jobs:
 
 ```
-{"name": "windows-cl-debug", "configurePreset": "windows-cl-debug", "targets": "arcticdb_ext", "jobs": <n> }
+{"name": "windows-cl1441-debug",          "configurePreset": "windows-cl-debug1441",          "targets": "arcticdb_ext", "jobs": <n> },
 ```
 
 where `<n>` is a suitable number of cores to build on for your machine.
