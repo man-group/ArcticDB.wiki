@@ -368,6 +368,7 @@ cd ~/source/ArcticDB
 git submodule update --init --recursive
 
 # Create venv - Python version can be changed in the obvious way. This step requires PowerShell to be running with admin privileges.
+# For some reason using non-symlinked python environment in Visual Studio will not load arcticdb symbol during debug
 C:\Users\<username>\AppData\Local\Programs\Python\Python310\python.exe -m venv --symlinks ..\venvs\310
 
 # This step requires PowerShell to be running with admin privileges
