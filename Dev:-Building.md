@@ -670,6 +670,7 @@ NB: Only ARM with Sequoia 15+ is supported for PyPI
 ### Setup dev env
 sudo apt-get install python3.11-dev python3.11 python3.11-venv
 ``` bash
+brew update
 # This will install the dev headers as well, no need to install python-devel
 brew install python bison
 
