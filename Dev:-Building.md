@@ -658,3 +658,33 @@ This was tested only on linux.
    2. You can configure CLion to use your custom build of clang-tidy. 
       `File->Settings->Languages & Frameworks->C++->Clang-Tidy` 
       Set path to be `/usr/local/bin/clang-tidy`.
+
+
+# Building on MacOS
+
+## Building for Conda
+
+## Building for PyPI
+NB: Only ARM is supported for PyPI
+
+### Setup dev env
+sudo apt-get install python3.11-dev python3.11 python3.11-venv
+``` bash
+# This will install the dev headers as well, no need to install python-devel
+brew install python bison
+
+# Assuming python3.13, which is the current latest
+python3 -m venv ~/venvs/313
+
+# Install the required packages in the venv (repeat the steps from above)
+```
+
+Then you can build the wheel with:
+``` bash
+cd ~/source/ArcticDB
+# Remove stale files, if you are changing env
+rm -rf cpp/out/
+
+source ~/venvs/313/bin/activate
+ARCTIC_CMAKE_PRESET=macos-debug pip install -ve .[Testing]
+```
