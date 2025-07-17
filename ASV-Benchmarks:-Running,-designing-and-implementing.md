@@ -34,7 +34,22 @@ It is important to understand how the each benchmark run is set up and torn down
 - setup - is called **before each benchmark run**, so any setup that is light on computation should go in here (e.g. initializing the Arctic client)
 - teardown - is the opposite of setup and is called **after each benchmark run**, so any cleanup that should be performed should go in here (be careful that you don't cleanup a library/symbol that is needed by a benchmark)
 
-If you have made any changes to the benchmarks, you need to run them locally at least once and push the changed [benchmarks.json](https://github.com/man-group/ArcticDB/blob/master/python/.asv/results/benchmarks.json) file to GitHub.
+If you have made any changes to the benchmarks, you need to update and push the updated [benchmarks.json](https://github.com/man-group/ArcticDB/blob/master/python/.asv/results/benchmarks.json) file to GitHub.
+To do this, simply run `python python/utils/asv_checks.py` from the project root directory. The activated venv must have a version of `arcticdb` installed that the benchmarks could run against. At time of writing, this requires the following environment variables to be set. The values do not need to work, but some are subjected to regex matching, so must look plausible:
+
+```
+export ARCTICDB_PERSISTENT_STORAGE_TESTS=1
+export ARCTICDB_PERSISTENT_STORAGE_STRATEGY_BRANCH=blah
+export ARCTICDB_PERSISTENT_STORAGE_SHARED_PATH_PREFIX=blah
+export ARCTICDB_PERSISTENT_STORAGE_UNIQUE_PATH_PREFIX=blah
+export ARCTICDB_REAL_S3_BUCKET=blah
+export ARCTICDB_REAL_S3_ENDPOINT=https://s3.eu-west-1.amazonaws.com/
+export ARCTICDB_REAL_S3_REGION=eu-west-1
+export ARCTICDB_REAL_S3_CLEAR=1
+export ARCTICDB_REAL_S3_ACCESS_KEY=blah
+export ARCTICDB_REAL_S3_SECRET_KEY=blah
+```
+
 **This file is very important for ASV and the results of the benchmarks will not be generated properly without it.**
 
 # How many times a single time test will be executed?
