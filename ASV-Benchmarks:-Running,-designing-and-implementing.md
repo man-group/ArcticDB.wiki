@@ -204,6 +204,14 @@ To run ASV locally, you first need to make sure that you have some prerequisites
 - asv
 - virtualenv
 
+Some ASV benchmarks use files stored in `git lfs`. In order to be able to run all benchmarks you also need to install git-lfs. Either via `sudo apt-get install git-lfs` or by following the instructions [here](https://docs.github.com/en/repositories/working-with-files/managing-large-files/installing-git-large-file-storage).
+
+After git-lfs is installed you must pull the files stored in lfs.
+```bash
+cd <arcticdb-root>
+git lfs pull
+```
+
 You also need to change the _asv.conf.json_ file to point to your branch instead on master (e.g. "branches": ["some_brnach"], )
 If you have introduced any new hard dependencies, you need to add them to the _matrix_ of dependencies that will be installed.
 
