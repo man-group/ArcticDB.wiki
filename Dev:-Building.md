@@ -619,7 +619,7 @@ This was tested only on linux.
       "inherits": ["clang-common"],
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
-        "CMAKE_CXX_FLAGS": "-g3 -O0 -glldb -DBOOST_DATE_TIME_POSIX_TIME_STD_CONFIG" # Omit the -glldb flag if you don't intend using LLDB
+        "CMAKE_CXX_FLAGS": "-g3 -O0 -glldb" # Omit the -glldb flag if you don't intend using LLDB
       }
     },
     {
