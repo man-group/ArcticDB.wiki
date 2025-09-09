@@ -55,7 +55,6 @@ sudo apt install python3.10-dev
 sudo apt install python3.10-venv
 # Or IvoDD finds it easier to to use [pyenv](https://github.com/pyenv/pyenv#installation) if you want to juggle multiple python versions
 # pyenv install 3.11
-# pyenv install 3.11-dev
 # pyenv global 3.11
 
 #Just in cse there is another python on the system we will make link to proper one for us
