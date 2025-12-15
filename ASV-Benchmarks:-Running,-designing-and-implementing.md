@@ -1,26 +1,20 @@
 # What are ASV Benchmarks and how do they work?
 
-[ASV](https://asv.readthedocs.io/en/stable/index.html) is a benchmarking tool that is used by many prominent Python projects to benchmark and compare the performance of the library over time.
-Some prominent uses are by [Numpy](https://pv.github.io/numpy-bench), [Arrow](https://arrow.apache.org/docs/python/benchmarks.html), [SciPy](https://pv.github.io/scipy-bench).
+[ASV](https://asv.readthedocs.io/en/stable/index.html) is a benchmarking tool that is used to benchmark and compare the performance of the library over time.
 
-The tool has out-of-the-box support for creating benchmarks and using them to measure the performance over time (e.g. per commit, release, etc.)
-This is done by checking out, building and benchmarking each version.
-And the information is used to create graphics of the performance of the various versions on the various benchmarks.
-The latest benchmarks on the master versions can be seen [here](https://man-group.github.io/ArcticDB).
+Example users are [Numpy](https://pv.github.io/numpy-bench), [Arrow](https://arrow.apache.org/docs/python/benchmarks.html), [SciPy](https://pv.github.io/scipy-bench).
 
 The benchmarks get run automatically in the following cases:
-- nighty on the master branch - this updates the [performance graphs](https://man-group.github.io/ArcticDB/)
+- nightly on the master branch - this updates the [performance graphs](https://man-group.github.io/ArcticDB/)
 - on push on any branch with open PR - this benchmarks the branch in PR against the master branch and if there is a regression of more than 15% the benchmarks fail
 
 Normally, ASV keeps track of the results in JSON files, but we are transforming them into data frames and store them in an ArcticDB database.
-There is a [special script](https://github.com/man-group/ArcticDB/blob/master/build_tooling/transform_asv_results.py) that helps in saving/extracting the jsons from the database.
+There is a [special script](https://github.com/man-group/ArcticDB/blob/master/build_tooling/transform_asv_results.py) that helps.
 
 # Adding new benchmarks
 
 All of the code for the actual benchmarks is located in the _benchmarks_ folder.
 Any new benchmarks should be added there, either in one of the existing classes/files or in a new one.
-We are mainly using tests that benchmark the runtime (_time\_..._) or peak memory usage (_peakmem\_..._).
-But ASV support other benchmark type, you can read more about them in their [docs](https://asv.readthedocs.io/en/stable/writing_benchmarks.html#benchmark-types).
 
 Currently, we have the following 4 major groups of benchmarks:
 1. Basic functions - for benchmarking operations such as read/write/append/update, their batch variant, etc. against a local storage
@@ -29,12 +23,8 @@ Currently, we have the following 4 major groups of benchmarks:
 4. Persistent Query Builder - for benchmarking QB against a persistent storage (e.g. AWS S3) so we can read bigger data size
 5. Resample - benchmarking resampling functionality. Parametrized over input rows, output rows, column types, and supported aggregators
 
-It is important to understand how the each benchmark run is set up and torn down:
-- setup_cache - is called only once, so any heavy computation should go in here (e.g. prepopulating some results in the DB)
-- setup - is called **before each benchmark run**, so any setup that is light on computation should go in here (e.g. initializing the Arctic client)
-- teardown - is the opposite of setup and is called **after each benchmark run**, so any cleanup that should be performed should go in here (be careful that you don't cleanup a library/symbol that is needed by a benchmark)
-
 If you have made any changes to the benchmarks, you need to update and push the updated [benchmarks.json](https://github.com/man-group/ArcticDB/blob/master/python/.asv/results/benchmarks.json) file to GitHub.
+
 To do this, simply run `python python/utils/asv_checks.py` from the project root directory. The activated venv must have a version of `arcticdb` installed that the benchmarks could run against. At time of writing, this requires the following environment variables to be set. The values do not need to work, but some are subjected to regex matching, so must look plausible:
 
 ```
@@ -52,90 +42,23 @@ export ARCTICDB_REAL_S3_SECRET_KEY=blah
 
 **This file is very important for ASV and the results of the benchmarks will not be generated properly without it.**
 
-# How many times a single time test will be executed?
+# How many times will a single time test be executed?
 
-Although ASV has documentation, reading it might not help you plan and do your test properly with ArcticDB. The reason is because we are traying to benchmark library functions which have dependency on the current internal state of the symbol/library. That is especially true for functions like append when we want to append dataframe that is time indexed when to generate it and how to generate it. Then Wheat about finalize_staged_data() - this function would pose problem because it can be executed exactly once not more on a staged data, its consequent execution is doomed to failure. So how to assure you generate dataframes that are always in the future> What about to measure functions that have expensive setup and can be executed exactly once.
+Although ASV has documentation, reading it might not help you plan and do your test properly with ArcticDB. We are trying to benchmark library functions which have dependency on the current internal state of the symbol/library. That is especially true for functions like append when we want to append a dataframe that is time indexed. `finalize_staged_data()` also poses problem because it can be executed exactly once on staged data.
 
-Here are some ideas derived from experirience.
-
-To plan your tests you must know following specifics of asv:
+To plan your tests you must know following specifics of ASV:
 * asv runs test in separated processes. Thus knowing how many processes you have to "synchronize" over your scenario is important
-* asv debigging is not possible with simply using "print()" statememnts - the print statements can be seen in console only if part of setup_cache(). For other methods because they work in different threads the output is perhaps not kept. Only solution is to append logs in file or use logger library
+* asv debugging is not possible with simply using "print()" statememnts - the print statements can be seen in console only if part of setup_cache(). For other methods because they work in different threads the output is perhaps not kept. Only solution is to append logs in file or use logger library
 * there are several properties that influence repetitions of your time tests. Note that they are also related to the number of process that asv will create
   * rounds
   * number
   * repeat
   * params
-  * the time that your code takes - if time is small then asv CAN AND WILL decide on its own and will not use your suggestions
+  * the time that your code takes - if time is small then asv will decide on its own and will not use your suggestions
 
 see [Asv timing logic](https://asv.readthedocs.io/en/stable/writing_benchmarks.html#timing) [Asv timing attributes](https://asv.readthedocs.io/en/stable/benchmarks.html#timing-benchmarks)
 
-To test your hypothesis one can use following code:
-
-``` python
-class TestASV:
-    
-    rounds = 2
-    number = 2 
-    repeat = 3
-    min_run_count = 1
-
-    params = [1,2]
-
-    file = "/tmp/trace.txt"
-    
-    def setup_cache(self):
-
-        with open(TestASV.file, 'a') as f:
-            f.write(f">>>>>>>>>>>>>>>>>>>     At Setup_Cache\n")
-            f.write(f"  CWD            : {os.getcwd()}\n")
-            f.write(f"  PID: {psutil.Process()}\n\n")
-
-        return time.time()
-    
-    def setup(self, _time, param):
-
-        with open(TestASV.file, 'a') as f:
-            f.write(f">>>>>>>>>>>>>>>>>>>     At Setup-{_time}-{psutil.Process()}-{param}\n")
-            f.write(f"  CWD            : {os.getcwd()}\n")
-
-    def teardown(self, _time, param):
-
-        with open(TestASV.file, 'a') as f:
-            f.write(f">>>>>>>>>>>>>>>>>>>     At Teardown-{_time}-{psutil.Process()}-{param}\n")
-            f.write(f"  CWD            : {os.getcwd()}\n")
-
-    def time_test(self, _time, param):
-
-        with open(TestASV.file, 'a') as f:
-            f.write(f">>>>>>>>>>>>>>>>>>>     At time_test()-{_time}-{psutil.Process()}-{param}\n")
-            f.write(f"  CWD            : {os.getcwd()}\n")
-
-        time.sleep(1)
-```
-
-First run this code without commenting time.sleep(), observe the "/tmp/trace.txt" file. Do not dive deep, now just comment out time.sleep() and pay attention of the "/tmp/trace.txt" file. See the difference? Now the file is really huge, obviously many attempts were made to do measurment. Therefore the first rule to enforce the above stated variables to really work is to make the the time test be significant in terms of time for the machine so that its performance is more reliable and varied because of other processes that may run on the machine.
-
-Then once you have significant and relativly stable result of the test then most probably the above parameters will work.
-
-Here is my understanding:
-
- - setup_cache() is executed exactly once in a separate process, that process is not used any more. The returned result will be available for other processes
- - there will be one setup for and one teardown for each 2 time_test() methods (number parameter)
- - There will be threads that equal to rounds*len(params)
- - in each thread there will be rounds+1 repetitions of setup()-time_test()xnumber-teardown() (note that + 1, that perhaps comes from ''calibrate'' psrt of the algorythm)
- - all tests will run in one and the same temporary directory
- - all tests will have access to one and the same pre-setup returned result from setup_cache() which comes as first parameter to all your other methods
-
-Having that information woulld help planning the excercise. Note that if you intend to create a signle library in setup_cache() then you must assure that you have enough number of symbols that are equal to the number of threads that asv will create otherwise you might end up with very hard to debug timing problems. You can exchange info inside repetitions in a single process but you cannot exchange information between processes. Luckily we have library which could have a shared symbol ;-) for interprocess communication. 
-
-Another thing to have in mind is that your test may run several times after setup and before tear down. So if you have some logic that will be affected make sure you avoid it.
-
-Generally working with more data in our operations and having each measured operation last at least 1 sec  should be stable enough guideline when you have to deal with state of the symbol you work with. So going fast there is not best choice ...
-
-Note that 'repeat' can be either number *or* tuple - (min_repeat, max_repeat, max_time). 
-
-Lastly what was discovered is that the value of "warmup_time" should plays significant role. Its default value is 1 sec and that is the time that will be used by asv for 'calibration' - ie the setup() is executed first during the calibration and then as many times as possible the time_test() function to fit within that time ("warmup_time") and after that the tear down function is executed. Thus as you can see during this warmup time you do not have predictable number of times for execution of time_test() function - it can be one or more times. You do not have setup-teardown cycle with each such function. Thus the best is to _exclude_ this parameter from the picture by assignign it value "0". Now the parameters are very meaningful and reliable:
+The `warmup_time` runs your benchmark repeatedly to start with, before starting to record results. You can skip it by setting `warmup_time=0`.
 
 ``` python
 class TestASV:
