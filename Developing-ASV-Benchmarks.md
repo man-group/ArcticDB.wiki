@@ -47,7 +47,7 @@ export ARCTICDB_REAL_S3_SECRET_KEY=blah
 Although ASV has documentation, reading it might not help you plan and do your test properly with ArcticDB. We are trying to benchmark library functions which have dependency on the current internal state of the symbol/library. That is especially true for functions like append when we want to append a dataframe that is time indexed. `finalize_staged_data()` also poses problem because it can be executed exactly once on staged data.
 
 To plan your tests you must know following specifics of ASV:
-* asv runs test in separated processes. Thus knowing how many processes you have to "synchronize" over your scenario is important
+* asv runs test in separate processes. Thus knowing how many processes you have to "synchronize" over your scenario is important
 * asv debugging is not possible with simply using "print()" statememnts - the print statements can be seen in console only if part of setup_cache(). For other methods because they work in different threads the output is perhaps not kept. Only solution is to append logs in file or use logger library
 * there are several properties that influence repetitions of your time tests. Note that they are also related to the number of process that asv will create
   * rounds
@@ -99,76 +99,64 @@ Above example will have exactly len(params) threads, each repeating time test X 
 
 ## ASV test checks.
 
-Asv uses benchmark.json to store meta information for each test, including a hash of its code. Thus each test change triggers new version number created in this benchmark.json file. If you fail to push ne version of this json file with your test or test modification the next execution of tests will fail most likely. Another reason of failure could be that a test cannot be executed due to error, which might be caused in another test based on current modification. Therefore it is advised before making final commit to run from command line a small asv test check utility which should check both cases and warn you:
-
-``` bash
-python python\utils\asv\checks.py
-```
-
-In case there is a problem wiht json file it will issue an error and a new corrected json will be available for you to commit. For any test check errors you reported - will have to be fixed and once again the utility should be executed as a new version of a test(s) could have been created meanwhile.
-
-NOTE: This script is automatically executed in GitHub also, so the problems will be reported automaticaly.
-
+ASV uses benchmark.json to store metadata for each test, including a hash of its code. Thus each test change triggers new version number created in this benchmark.json file. To sanity check your ASV changes you can run `asv_checks.py`. Github also runs this script.
 
 # Running the benchmarks on master
 
 There is a workflow that automatically benchmarks the latest master commit every night.
-But if you need to run it manually for some reason, you can issue a manual build from [here](https://github.com/man-group/ArcticDB/actions/workflows/analysis_workflow.yml) and click on the _Run workflow_ menu. 
+If you need to run it manually, you can issue a manual build from [here](https://github.com/man-group/ArcticDB/actions/workflows/analysis_workflow.yml) and click on the _Run workflow_ menu. 
 This will start a build that will benchmark only the latest version.
 
 If you have made changes to the benchmarks, you might need to regenerate all of the benchmarks.
-You will need to start a new manually build on master and select the **run_all_benchmarks** option.
+You will need to start a new build manually on master and select the **run_all_benchmarks** option.
 
 # Running the benchmarks on a non-master branch
 
 ## Local Run
 
-To run ASV locally, you first need to make sure that you have some prerequisites installed(both can be installed with pip), namely:
+To run ASV locally, you first need to make sure that you have some prerequisites installed:
+
 - asv
 - virtualenv
 
 Some ASV benchmarks use files stored in `git lfs`. In order to be able to run all benchmarks you also need to install git-lfs. Either via `sudo apt-get install git-lfs` or by following the instructions [here](https://docs.github.com/en/repositories/working-with-files/managing-large-files/installing-git-large-file-storage).
 
 After git-lfs is installed you must pull the files stored in lfs.
+
 ```bash
 cd <arcticdb-root>
 git lfs pull
 ```
 
-You also need to change the _asv.conf.json_ file to point to your branch instead on master (e.g. "branches": ["some_brnach"], )
+You also need to change the `asv.conf.json` file to point to your branch instead on master (e.g. "branches": ["some_branch"], )
 If you have introduced any new hard dependencies, you need to add them to the _matrix_ of dependencies that will be installed.
 
 ![image](https://github.com/man-group/ArcticDB/assets/32372905/95d5d228-547d-4917-9e3c-c35c7c574f72)
 
 After that you can simply run:
+
 ``` bash
 python -m asv run -v --show-stderr HEAD^! => if you want to benchmark only the latest commit
 ```
 
 To run a subset of benchmarks, use `--bench <regex>`.
 
-After running this once, if you are just changing the benchmarks, and not ArcticDB code itself, you can run the updated benchmarks without committing, and therefore rebuilding again with:
+After running this once, if you are just changing the benchmarks, and not ArcticDB code itself, you can run the updated benchmarks without committing and rebuilding with:
+
 ``` bash
 python3 -m asv run --python=python/.asv/env/<some hash>/bin/python -v --show-stderr
 ```
-where the path should be obvious from the first ASV run from `HEAD^!`
-
-The benchmarks take between **~90 minutes per commit** to run, depending on the machine.
-After the benchmarks have ran successfully, you can view the result as output in the console.
-You cannot generate the results as an html in a non-master branch, as this is a limitation of ASV.
-
+where the path should be obvious from the first ASV run from `HEAD^!`.
 
 ## Runing specific tests
 
-During development of asv test you might want to run only some tests and not always compile from the HEAD of the branch. To do that you can use this line:
+During development you might want to run only some tests and not always compile from the HEAD of the branch. To do that you can use this line:
 
 ``` bash
 asv run --python=same -v --show-stderr --bench .*myTest.*
 ```
 
-This will run the benchmark from the same venv you're running, which allows you to be in charge of compilation (e.g. compile as debug, iterate faster with small changes).
-This saves expensive compilation and jumps directly to execution of the sepcified test(s).
-
+This will run the benchmark from the same venv you're running.
 
 ## GitHub Actions Run
 
