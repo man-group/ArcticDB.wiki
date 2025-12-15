@@ -60,29 +60,9 @@ see [Asv timing logic](https://asv.readthedocs.io/en/stable/writing_benchmarks.h
 
 The `warmup_time` runs your benchmark repeatedly to start with, before starting to record results. You can skip it by setting `warmup_time=0`.
 
-``` python
-class TestASV:
-    
-    rounds = 2
-    number = 2 
-    repeat = 3
-    min_run_count = 1
-    warmup_time=0
+The logic of the repetition parameters is described [here](https://asv.readthedocs.io/en/stable/writing_benchmarks.html#timing).
 
-    params = [1,2]
-```
-
-- we will have 5 threads total:
-  - one for setup_cache()
-  - 4 = rounds * len(params)
-- we will have total of 3 repetitions (in one thread) of 2 measurments (number=2 defines that). The sequence will be:
-  - Repetition X for X in repetitions
-     - setup()
-     - time_test()
-     - time_test()
-     - tear_down()
-
-Thereofore the suggested values perhaps would be for most of our tests:
+To run repeatedly in a single process you could use:
 
 ``` python
     
@@ -92,14 +72,12 @@ Thereofore the suggested values perhaps would be for most of our tests:
     min_run_count = 1
     warmup_time = 0
 
-    params = [a1...an] # you can tune that per your needs
+    params = [a1...an]
 ```
-
-Above example will have exactly len(params) threads, each repeating time test X times, and each repetition having its own setup followed by teardown()
 
 ## ASV test checks.
 
-ASV uses benchmark.json to store metadata for each test, including a hash of its code. Thus each test change triggers new version number created in this benchmark.json file. To sanity check your ASV changes you can run `asv_checks.py`. Github also runs this script.
+ASV uses benchmark.json to store metadata for each test, including a hash of its code. Thus each test change triggers new version number created in this benchmark.json file. To sanity check your ASV changes you can run `asv_checks.py`. Our CI also runs this script.
 
 # Running the benchmarks on master
 
@@ -160,7 +138,7 @@ This will run the benchmark from the same venv you're running.
 
 ## GitHub Actions Run
 
-If you want to benchmark more than one commit(e.g. if you have added new benchmarks), it might be better to run them on a GH Runner instead of locally. 
+If you want to benchmark more than one commit (e.g. if you have added new benchmarks), it might be better to run them on a GH Runner instead of locally. 
 You will again need to change the _asv.conf.json_ file to point to your branch instead on master (e.g. "branches": ["some_branch"], )
 And if you have introduced any new hard dependencies, you need to add them to the _matrix_ of dependencies that will be installed.
 
