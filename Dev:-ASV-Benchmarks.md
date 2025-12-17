@@ -126,7 +126,7 @@ python3 -m asv run --python=python/.asv/env/<some hash>/bin/python -v --show-std
 ```
 where the path should be obvious from the first ASV run from `HEAD^!`.
 
-## Runing specific tests
+## Running specific tests
 
 During development you might want to run only some tests and not always compile from the HEAD of the branch. To do that you can use this line:
 
@@ -184,3 +184,88 @@ Having this table it is easier to see that actual peakmemmory of the measured pr
 The good thing of this approach is that it is easy to do and does not change anything in our results. In other words it can be added ASAP without any other side effect than some small increase of run time which is not comparable at all with the time of the actual test but quite fast.
 
 Note that with pytest memray library this can be avoided as the setup can be moved to a special fixture for the test and then leave only the code that need to be measured in the test.
+
+# Flaky or slow ASV benchmarks
+
+It's important that ASV benchmarks are not flaky and not too slow. This section describes how to investigate these problems.
+
+## Flakiness
+
+Want to repeat ASV benchmarks to check they are stable.
+
+- Create an m6i.4xlarge EC2 runner. This is what the CI uses.
+- Log in to it.
+- Install deps:
+
+```
+sudo apt update
+sudo apt-get install build-essential gcc-11 cmake gdb
+sudo apt-get install zip pkg-config flex bison libkrb5-dev libsasl2-dev libcurl4-openssl-dev
+```
+
+- Clone ArcticDB and `git submodule update --init --recursive`
+- Install Python and install ASV (docs https://github.com/man-group/ArcticDB/wiki/Dev:-Building#setup-for-linux-build-using-wsl)
+
+- Run some benchmarks:
+
+```
+python -m asv run --bench "resample.Resample.time_resample" -v --show-stderr HEAD^!
+```
+
+It will log the environment that ASV created, you can use that env in future to skip the build step:
+
+```
+python -m asv run --python=/root/ArcticDB/python/.asv/env/28ce2c79fdbca74891d3623705fc0783/bin/python --bench "resample.Resample.time_resample" -v --show-stderr 
+```
+
+We need to get ASV to save results to its database or it won't report regressions. We can use
+
+```
+--set-commit-hash
+```
+
+to do this. These need to be real hashes in the history.
+
+So that leaves us with commands like:
+
+```
+python -m asv run --set-commit-hash $(git rev-parse HEAD~42) --python=/root/ArcticDB/python/.asv/env/28ce2c79fdbca74891d3623705fc0783/bin/python --bench "resample.Resample.time_resample" -v --show-stderr 
+```
+
+When developing, remember the `-q` option to run benchmarks without repeats.
+
+You can then check the comparison across a few benchmark runs to check for any large differences.
+
+You can then run benchmarks repeatedly:
+
+```
+#!/bin/bash
+
+for i in {1..3}; do
+  commit=$(git rev-parse HEAD~$i)
+  echo "Running benchmark and storing results under $commit"
+  /root/miniforge3/bin/python -m asv run --python=/root/ArcticDB/python/.asv/env/28ce2c79fdbca74891d3623705fc0783/bin/python --bench "resample.Resample.time_resample" -v --show-stderr --set-commit-hash $commit
+done
+```
+
+and then compare them:
+
+```
+#!/bin/bash
+
+for i in {2..3}; do
+  /root/miniforge3/bin/python -m asv compare -s $(get rev-parse HEAD~1 HEAD~$i) > comparison_$i.txt
+done
+```
+
+And then look for comparisons with a large ratio between the repeated runs of the same benchmark. For example, this will look for ones with a ratio less than 0.95 or greater than 1.05:
+
+```
+awk -F'|' 'gsub(/[[:space:]]/,"",$5) && ($5 < 0.95 || $5 > 1.05) && $5 != "Ratio" && $5 != ""' comparison*.txt | sort -t'|' -k5 -n
+```
+
+You can tune any suspicious benchmarks, then repeat this analysis to see whether they appear to be more stable.
+
+## Slowness
+
+`transform_asv_results.py` includes `--mode analyze` to check where time is spent on a saved ASV run. See that file for docs. It also runs at the end of the benchmarking CI step so you can check its printout there.
