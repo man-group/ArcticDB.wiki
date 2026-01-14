@@ -5,88 +5,32 @@
 Example users are [Numpy](https://pv.github.io/numpy-bench), [Arrow](https://arrow.apache.org/docs/python/benchmarks.html), [SciPy](https://pv.github.io/scipy-bench).
 
 The benchmarks get run automatically in the following cases:
-- nightly on the master branch - this updates the [performance graphs](https://man-group.github.io/ArcticDB/)
+- nightly on the master branch, and on push to master - this updates the [performance graphs](https://man-group.github.io/ArcticDB/)
 - on push on any branch with open PR - this benchmarks the branch in PR against the master branch and if there is a regression of more than 15% the benchmarks fail
 
 Normally, ASV keeps track of the results in JSON files, but we are transforming them into data frames and store them in an ArcticDB database.
 There is a [special script](https://github.com/man-group/ArcticDB/blob/master/build_tooling/transform_asv_results.py) that helps.
 
+The benchmarking for PRs runs benchmarks using the code in the PR, and looks up baseline measurements from the most recent master commit in our ASV database. The logic for this is in `transform_asv_results.py --mode extract-recent`. If there are no results that are at most two days old, the benchmarking step will fail and we need to trigger a manual benchmarking run of master to populate the results.
+
 # Adding new benchmarks
 
-All of the code for the actual benchmarks is located in the _benchmarks_ folder.
-Any new benchmarks should be added there, either in one of the existing classes/files or in a new one.
+All of the code is located in the _benchmarks_ folder.
 
-Currently, we have the following 4 major groups of benchmarks:
-1. Basic functions - for benchmarking operations such as read/write/append/update, their batch variant, etc. against a local storage
-2. List functions - for benchmarking  operations such as listing symbols, versions, etc. against a local storage
-3. Local query builder - for benchmarking QB against a local storage (e.g. LMDB)
-4. Persistent Query Builder - for benchmarking QB against a persistent storage (e.g. AWS S3) so we can read bigger data size
-5. Resample - benchmarking resampling functionality. Parametrized over input rows, output rows, column types, and supported aggregators
+If you have made any changes to the benchmarks, you need to update and push the updated [benchmarks.json](https://github.com/man-group/ArcticDB/blob/master/python/.asv/results/benchmarks.json) file.
 
-If you have made any changes to the benchmarks, you need to update and push the updated [benchmarks.json](https://github.com/man-group/ArcticDB/blob/master/python/.asv/results/benchmarks.json) file to GitHub.
+To do this, run `python python/utils/asv_checks.py` from the project root directory.
 
-To do this, simply run `python python/utils/asv_checks.py` from the project root directory. The activated venv must have a version of `arcticdb` installed that the benchmarks could run against. At time of writing, this requires the following environment variables to be set. The values do not need to work, but some are subjected to regex matching, so must look plausible:
-
-```
-export ARCTICDB_PERSISTENT_STORAGE_TESTS=1
-export ARCTICDB_PERSISTENT_STORAGE_STRATEGY_BRANCH=blah
-export ARCTICDB_PERSISTENT_STORAGE_SHARED_PATH_PREFIX=blah
-export ARCTICDB_PERSISTENT_STORAGE_UNIQUE_PATH_PREFIX=blah
-export ARCTICDB_REAL_S3_BUCKET=blah
-export ARCTICDB_REAL_S3_ENDPOINT=https://s3.eu-west-1.amazonaws.com/
-export ARCTICDB_REAL_S3_REGION=eu-west-1
-export ARCTICDB_REAL_S3_CLEAR=1
-export ARCTICDB_REAL_S3_ACCESS_KEY=blah
-export ARCTICDB_REAL_S3_SECRET_KEY=blah
-```
-
-**This file is very important for ASV and the results of the benchmarks will not be generated properly without it.**
-
-# How many times will a single time test be executed?
-
-Although ASV has documentation, reading it might not help you plan and do your test properly with ArcticDB. We are trying to benchmark library functions which have dependency on the current internal state of the symbol/library. That is especially true for functions like append when we want to append a dataframe that is time indexed. `finalize_staged_data()` also poses problem because it can be executed exactly once on staged data.
-
-To plan your tests you must know following specifics of ASV:
-* asv runs test in separate processes. Thus knowing how many processes you have to "synchronize" over your scenario is important
-* asv debugging is not possible with simply using "print()" statememnts - the print statements can be seen in console only if part of setup_cache(). For other methods because they work in different threads the output is perhaps not kept. Only solution is to append logs in file or use logger library
-* there are several properties that influence repetitions of your time tests. Note that they are also related to the number of process that asv will create
-  * rounds
-  * number
-  * repeat
-  * params
-  * the time that your code takes - if time is small then asv will decide on its own and will not use your suggestions
-
-see [Asv timing logic](https://asv.readthedocs.io/en/stable/writing_benchmarks.html#timing) [Asv timing attributes](https://asv.readthedocs.io/en/stable/benchmarks.html#timing-benchmarks)
-
-The `warmup_time` runs your benchmark repeatedly to start with, before starting to record results. You can skip it by setting `warmup_time=0`.
-
-The logic of the repetition parameters is described [here](https://asv.readthedocs.io/en/stable/writing_benchmarks.html#timing).
-
-To run repeatedly in a single process you could use:
-
-``` python
-    
-    rounds = 1
-    number = 1 
-    repeat = X # you can tune that
-    min_run_count = 1
-    warmup_time = 0
-
-    params = [a1...an]
-```
-
-## ASV test checks.
-
-ASV uses benchmark.json to store metadata for each test, including a hash of its code. Thus each test change triggers new version number created in this benchmark.json file. To sanity check your ASV changes you can run `asv_checks.py`. Our CI also runs this script.
+It is best to make benchmark changes in a standalone PR, merge it, and then wait for the database to be populated with master results. Since we look up master results from the database on PR builds, if you change benchmarks in the same change as logic then we will not be able to do a meaningful comparison.
 
 # Running the benchmarks on master
 
-There is a workflow that automatically benchmarks the latest master commit every night.
+There is a workflow that automatically benchmarks the latest master commit every night and on push to master.
 If you need to run it manually, you can issue a manual build from [here](https://github.com/man-group/ArcticDB/actions/workflows/analysis_workflow.yml) and click on the _Run workflow_ menu. 
 This will start a build that will benchmark only the latest version.
 
 If you have made changes to the benchmarks, you might need to regenerate all of the benchmarks.
-You will need to start a new build manually on master and select the **run_all_benchmarks** option.
+You will need to start a new build manually on master and select the **benchmark_all_tags** option.
 
 # Running the benchmarks on a non-master branch
 
@@ -151,39 +95,6 @@ Make sure to select your branch and whether or not you want to run the benchmark
 * "Specify regular expression for specific tests to be executed" if specified this will override otevious selection and will run only the test(s) that matches the regular expression that is passed there
 
 ![image](https://github.com/user-attachments/assets/240ec7a2-8de6-4385-977d-8e59c98d4f0b)
-
-## Understanding and implementing peakmem benchmarks
-
-According to ASV documentation: 
-_The peak memory benchmark also counts memory usage during the setup routine, which may confound the benchmark results. One way to avoid this is to use setup_cache instead._
-
-That means that the heavier we utilize setup() method, the more things we do and add as self variables, the more we will affect the final number of the benchmark. And the less information we will have for the actual memory efficiency of the process we measure - hence we might end up taking wrong decisions based on wrong assumptions.
-
-Due to the fact that most of our tests need to do work in the setup() we cannot fallback on the advice of the ASV team to use setup_cache() for all our tests.
-
-A way to solve this problem is to establish the baseline memory, make it evident and add it to results and the final graph so that it is clear what is its number. To that we can add one more parameter to all tests "measurment_type" with two values - "baseline" and "test_process". If we do that our test would look like this and the results will start to look like this:
-
-`
-
-    def peakmem_some_test(self, measurment_type):
-        if measurment_type == "baseline":
-            return
-        do_test()
-
- 
-             ============================ =======
-                     measurment_type
-             ---------------------------- -------
-                      baseline             2.66G
-                    test_process           3.17G
-             ============================ =======	
-`
-
-Having this table it is easier to see that actual peakmemmory of the measured process is the difference between the two numbers. then having this on  the result graphics will make clear what is the measured process peamkmem.
-
-The good thing of this approach is that it is easy to do and does not change anything in our results. In other words it can be added ASAP without any other side effect than some small increase of run time which is not comparable at all with the time of the actual test but quite fast.
-
-Note that with pytest memray library this can be avoided as the setup can be moved to a special fixture for the test and then leave only the code that need to be measured in the test.
 
 # Flaky or slow ASV benchmarks
 
