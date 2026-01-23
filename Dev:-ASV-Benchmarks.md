@@ -84,6 +84,116 @@ You will again need to change the _asv.conf.json_ file to point to your branch i
 Then push your changes and start a manual build from [here](https://github.com/man-group/ArcticDB/actions/workflows/analysis_workflow.yml).
 Make sure to select your branch.
 
+# Benchmarks against multiple storages
+
+Many of our benchmarks parameterize over storages, with a parameter like `storages = [Storage.LMDB, Storage.AMAZON]`.
+
+It is important that this parameter is a constant, so that our `benchmarks.json` file contains entries for each storage.
+
+The `is_storage_enabled()` function controls which storages run:
+
+| Environment Variable | Default | Description |
+|---------------------|---------|-------------|
+| `ARCTICDB_STORAGE_LMDB` | `1` (enabled) | Run benchmarks against LMDB |
+| `ARCTICDB_STORAGE_AWS_S3` | `0` (disabled) | Run benchmarks against AWS S3 |
+
+There are various functions to create a library on a given storage:
+
+- **`create_library(storage, library_options)`** - Creates a single library for the given storage. Returns `None` if the storage is not enabled.
+- **`create_libraries(storage, library_names, library_options)`** - Creates multiple named libraries.
+- **`create_libraries_across_storages(storages, library_options)`** - Creates one library per storage, returning a `Dict[Storage, Optional[Library]]`.
+
+Note that these return a `None` `Library` object if the storage is not enabled. The benchmark should detect this at setup time and raise. Here is an example:
+
+```python
+from asv_runner.benchmarks.mark import SkipNotImplemented
+from benchmarks.environment_setup import Storage, create_libraries_across_storages
+
+class ModificationFunctions:
+    # 1. Define the storage parameter list
+    storages = [Storage.LMDB, Storage.AMAZON]
+
+    # 2. Define all parameters and their names
+    rows_and_cols = [(1_000_000, 2), (10_000_000, 2)]
+    params = [rows_and_cols, storages]
+    param_names = ["rows_and_cols", "storage"]
+
+    # 3. setup_cache runs ONCE per benchmark class (shared across all param combos)
+    def setup_cache(self):
+        # Create libraries for all enabled storages
+        lib_for_storage = create_libraries_across_storages(ModificationFunctions.storages)
+
+        # Optionally pre-populate data
+        for storage in ModificationFunctions.storages:
+            lib = lib_for_storage[storage]
+            if lib is None:
+                continue  # Storage not enabled
+            lib.write("sym", some_dataframe)
+
+        return lib_for_storage  # Pickled and passed to setup by ASV
+
+    # 4. setup runs BEFORE each benchmark method for each parameter combination
+    def setup(self, libs_for_storage, rows_and_cols, storage):
+        self.lib = libs_for_storage[storage]
+        if self.lib is None:
+            raise SkipNotImplemented  # Crucial: Skip the benchmark if the storage is not enabled
+
+        # Prepare test data...
+
+    # 5. Write a benchmark
+    def time_write(self, *args):
+        self.lib.write("sym", self.df)
+```
+
+## Running real storage benchmarks locally
+
+To run S3 benchmarks locally:
+
+1. Create an S3 bucket:
+   ```bash
+   aws s3 mb s3://<bucket-name> --region eu-west-2
+   ```
+
+2. Create an `aws.env` file:
+   ```bash
+   ARCTICDB_STORAGE_AWS_S3=1
+   ARCTICDB_REAL_S3_ACCESS_KEY=<access-key>
+   ARCTICDB_REAL_S3_SECRET_KEY=<secret-key>
+   ARCTICDB_REAL_S3_BUCKET=<bucket-name>
+   ARCTICDB_REAL_S3_ENDPOINT=https://s3.eu-west-2.amazonaws.com
+   ARCTICDB_REAL_S3_REGION=eu-west-2
+   ARCTICDB_REAL_S3_CLEAR=0
+   ```
+
+3. Export the variables:
+   ```bash
+   export $(cat aws.env | xargs)
+   ```
+
+4. Run benchmarks:
+   ```bash
+   cd python
+   python -m asv run --show-stderr --bench ModificationFunctions HEAD^!
+   ```
+
+5. Clean up:
+   ```bash
+   aws s3 rb s3://<bucket-name> --region eu-west-2 --force
+   ```
+
+## Real storage benchmarks in the CI
+
+These run by default on the master benchmarking runs. They do not run by default on PRs, which just use LMDB. The flow is:
+
+```
+1. Create unique bucket -> arcticdb-asv-data-<timestamp>-<random>
+2. Set ARCTICDB_STORAGE_AWS_S3=1 (if storage=REAL or ALL)
+3. Run ASV benchmarks
+   |-- Benchmarks use create_libraries_across_storages()
+       |-- Uses real_s3_from_environment_variables() for S3
+4. Cleanup: Delete bucket with all contents (always runs)
+```
+
 # Flaky or slow ASV benchmarks
 
 It's important that ASV benchmarks are not flaky and not too slow. This section describes how to investigate these problems.
