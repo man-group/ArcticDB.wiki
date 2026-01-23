@@ -103,7 +103,7 @@ There are various functions to create a library on a given storage:
 - **`create_libraries(storage, library_names, library_options)`** - Creates multiple named libraries.
 - **`create_libraries_across_storages(storages, library_options)`** - Creates one library per storage, returning a `Dict[Storage, Optional[Library]]`.
 
-Note that these return a `None` `Library` object if the storage is not enabled. The benchmark should detect this at setup time and raise. Here is an example:
+Note that these return a `None` `Library` object if the storage is not enabled. The benchmark should detect this at setup time and raise `SkipNotImplemented`. Here is an example:
 
 ```python
 from asv_runner.benchmarks.mark import SkipNotImplemented
