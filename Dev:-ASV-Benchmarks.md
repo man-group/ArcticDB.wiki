@@ -50,11 +50,6 @@ cd <arcticdb-root>
 git lfs pull
 ```
 
-You also need to change the `asv.conf.json` file to point to your branch instead on master (e.g. "branches": ["some_branch"], )
-If you have introduced any new hard dependencies, you need to add them to the _matrix_ of dependencies that will be installed.
-
-![image](https://github.com/man-group/ArcticDB/assets/32372905/95d5d228-547d-4917-9e3c-c35c7c574f72)
-
 After that you can simply run:
 
 ``` bash
@@ -82,19 +77,12 @@ This will run the benchmark from the same venv you're running.
 
 ## GitHub Actions Run
 
-If you want to benchmark more than one commit (e.g. if you have added new benchmarks), it might be better to run them on a GH Runner instead of locally. 
-You will again need to change the _asv.conf.json_ file to point to your branch instead on master (e.g. "branches": ["some_branch"], )
-And if you have introduced any new hard dependencies, you need to add them to the _matrix_ of dependencies that will be installed.
+If you want to benchmark more than one commit (e.g. if you have added new benchmarks), it might be better to run them on a GH Runner instead of locally.
 
-![image](https://github.com/man-group/ArcticDB/assets/32372905/95d5d228-547d-4917-9e3c-c35c7c574f72)
+You will again need to change the _asv.conf.json_ file to point to your branch instead on master (e.g. `"branches": ["some_branch"],` ).
 
 Then push your changes and start a manual build from [here](https://github.com/man-group/ArcticDB/actions/workflows/analysis_workflow.yml).
-Make sure to select your branch and whether or not you want to run the benchmarks against all commits. Options
-
-* LMDB / REAL / ALL - when LMDB is chosen the primary set of tests will be executed on the test runner machine with LMDB database. REAL will run Amazon S3 and any other tests with shared storage.
-* "Specify regular expression for specific tests to be executed" if specified this will override otevious selection and will run only the test(s) that matches the regular expression that is passed there
-
-![image](https://github.com/user-attachments/assets/240ec7a2-8de6-4385-977d-8e59c98d4f0b)
+Make sure to select your branch.
 
 # Flaky or slow ASV benchmarks
 
