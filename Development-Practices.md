@@ -2,7 +2,7 @@
 
 ## Pull Requests
 
-- We only require one reviewer.
+- We require two reviewers.
   - If you are asked to review a change, but do not feel qualified to do so, then inform the author. Do not approve code in areas you do not understand.
   - If your change is risky or in a cross-cutting area you should consider asking two reviewers to review it.
 - For non-trivial code review comments, only the person making the PR comment should mark it as resolved. They should check that the comment has been addressed satisfactorily before doing so. Anyone can mark comments as resolved if the comment author has replied that they're happy with the current state.
